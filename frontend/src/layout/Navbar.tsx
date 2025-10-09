@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import "../styles/Navbar.css";
 
 const Navbar: React.FC = () => {
@@ -6,13 +7,15 @@ const Navbar: React.FC = () => {
     <nav className="navbar">
       <div className="navbar-logo">MyLogo</div>
       <ul className="navbar-links">
-        <li><a href="#hero">Home</a></li>
-        <li><a href="#features">Features</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><Link to="/">Home</Link></li>
+        <li>
+          <Link to="/foodle" className="foodle-btn">
+            Foodle
+          </Link>
+        </li>
       </ul>
     </nav>
   );
 };
 
 export default Navbar;
-
