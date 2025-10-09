@@ -1,14 +1,20 @@
+import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Layout from "./layout/Layout";
-import Hero from "./sections/Hero";
-import Features from "./sections/Features";
-import Contact from "./sections/Contact";
+import Home from "./pages/Home";
+import About from "./pages/Foodle";
 
-export default function App() {
+const App: React.FC = () => {
   return (
-    <Layout>
-      <Hero />
-      <Features />
-      <Contact />
-    </Layout>
+    <Router>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+        </Routes>
+      </Layout>
+    </Router>
   );
-}
+};
+
+export default App;
