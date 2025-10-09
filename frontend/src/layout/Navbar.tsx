@@ -1,14 +1,18 @@
-export default function Navbar() {
+import React from "react";
+import "../styles/Navbar.css";
+
+const Navbar: React.FC = () => {
   return (
-    <nav className="w-full bg-white shadow-sm sticky top-0 z-50">
-      <div className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
-        <span className="font-bold text-lg">MyApp</span>
-        <div className="space-x-6">
-          <a href="#hero" className="hover:text-blue-600">Home</a>
-          <a href="#features" className="hover:text-blue-600">Features</a>
-          <a href="#contact" className="hover:text-blue-600">Contact</a>
-        </div>
-      </div>
+    <nav className="navbar">
+      <div className="navbar-logo">MyLogo</div>
+      <ul className="navbar-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
     </nav>
   );
-}
+};
+
+export default Navbar;
+
