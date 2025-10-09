@@ -9,12 +9,18 @@
 
 
 # src/
-# ├─ components/        # Reusable UI building blocks (buttons, cards, etc.)
-# ├─ sections/          # Page sections (Hero, Features, Contact, etc.)
-# ├─ pages/             # If you later want multi-page, start here
-# ├─ hooks/             # Custom React hooks
-# ├─ assets/            # Images, icons, fonts
-# ├─ styles/            # Global CSS, Tailwind config, etc.
-# ├─ App.jsx            # Root component (your “one page” layout)
-# ├─ main.jsx           # ReactDOM entrypoint
+# ├─ layout/
+# │   ├─ Layout.tsx
+# │   ├─ Navbar.tsx
+# │   └─ Footer.tsx
+# ├─ sections/
+# │   ├─ Hero.tsx
+# │   ├─ Features.tsx
+# │   └─ Contact.tsx
+# ├─ hooks/
+# ├─ assets/
+# ├─ styles/
+# ├─ App.tsx
+# ├─ main.tsx
 # └─ index.css
+
