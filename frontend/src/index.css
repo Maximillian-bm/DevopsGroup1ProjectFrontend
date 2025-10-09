@@ -17,7 +17,7 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background-image: url('./assets/FoodleBackground.png');
+  background-image: url('./assets/Background.png');
   background-size: cover;         /* fill entire viewport */
   background-position: center;    /* center the field */
   background-repeat: no-repeat;
@@ -112,4 +112,22 @@ footer {
   color: #ccc;
   text-align: center;
   padding: 40px 0;
+}
+
+.play-btn {
+  background-color: #222;
+  color: #eee;
+  padding: 0.5rem 1rem;
+  border-radius: 50%;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s;
+  font-size: 4rem;
+  width: 16rem;
+  height: 8rem;
+
+  text-align: center;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
 }
