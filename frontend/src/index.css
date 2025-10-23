@@ -19,7 +19,7 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background-image: url('./assets/Background.png');
+  background-image: url('assets/images/Background.png');
   background-size: cover;         /* fill entire viewport */
   background-position: center;    /* center the field */
   background-repeat: no-repeat;
