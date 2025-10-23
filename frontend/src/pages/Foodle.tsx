@@ -1,14 +1,11 @@
 import React from "react";
-import Layout from "../layout/Layout";
 
-const About: React.FC = () => {
+const Foodle: React.FC = () => {
   return (
-    <div>
-      <Layout>
-        <h1>About Us</h1>
-      </Layout>
+    <div className="foodle-page">
+      <h2>Foodle</h2>
     </div>
   );
 };
 
-export default About;
+export default Foodle;

@@ -1,18 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import AppTitle from "../components/AppTitle";
 
 const Home: React.FC = () => {
   return (
-    <div>
-      <h1 style={{ 
-        color: "white", 
-        textShadow: "2px 2px 4px rgba(0, 0, 0, 0.5)",
-        fontSize: "96px",
-        fontFamily: "Nunito",
-        textAlign: "center",
-        marginTop: "20vh"
-        }}>Footdle</h1>
-      <div style={{ marginTop: "40px" }}>
+    <div className="home-page">
+      <AppTitle />
+      <div className="home-actions">
         <Link to="/gamehub" className="play-btn">
           Play
         </Link>

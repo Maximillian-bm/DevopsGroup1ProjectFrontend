@@ -36,6 +36,47 @@ body {
 
 /* ========= Layout Defaults ========= */
 
+.app-layout {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+}
+
+.app-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-title {
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  font-size: 96px;
+  font-family: "Nunito", Arial, sans-serif;
+  text-align: center;
+  margin-top: 20vh;
+}
+
+.home-page,
+.gamehub-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.home-actions {
+  margin-top: 40px;
+}
+
+.foodle-page {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
 main {
   flex: 1;
   display: flex;
@@ -52,7 +93,7 @@ section {
 
 h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
-  color: #111;
+  color: inherit;
   line-height: 1.2;
 }
 
@@ -61,7 +102,7 @@ h2 { font-size: 2rem; }
 h3 { font-size: 1.5rem; }
 
 p {
-  color: #333;
+  color: inherit;
   margin-bottom: 1rem;
 }
 
@@ -116,10 +157,14 @@ button:hover {
 
 /* ========= Footer ========= */
 footer {
-  background-color: #111;
+  background-color: #222;
   color: #ccc;
   text-align: center;
-  padding: 40px 0;
+  padding: 20px 0;
+}
+
+footer p {
+  margin: 0;
 }
 
 .play-btn {
