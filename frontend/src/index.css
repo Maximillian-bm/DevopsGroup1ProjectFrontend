@@ -31,7 +31,6 @@ body {
   background-position: center;    /* center the field */
   background-repeat: no-repeat;
   background-attachment: fixed;   /* keep background static */
-  height: 100vh;
   font-family: Arial, sans-serif;
   overflow: hidden;               /* lock scrolling */
 }
@@ -47,6 +46,7 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  max-height: 100vh;
   color: #fff;
 }
 
@@ -161,8 +161,10 @@ button:hover {
 footer {
   background-color: #191919FF;
   color: #ccc;
-  text-align: center;
-  padding: 20px 0;
+  height: 4vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 footer p {

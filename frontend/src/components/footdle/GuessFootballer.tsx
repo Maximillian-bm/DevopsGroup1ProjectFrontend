@@ -18,7 +18,7 @@ const GuessFootballer: React.FC = () => {
 
   return (
     <div className="guess-area">
-      <div className="guesses-list">
+      <div className="guess-list">
         {guesses.map((guess, i) => (
           <FootdleComp key={i} playerName={guess}/>
         ))}
