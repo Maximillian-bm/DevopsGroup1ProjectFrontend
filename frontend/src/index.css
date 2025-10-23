@@ -157,7 +157,7 @@ button:hover {
 
 /* ========= Footer ========= */
 footer {
-  background-color: #222;
+  background-color: #191919FF;
   color: #ccc;
   text-align: center;
   padding: 20px 0;
@@ -168,7 +168,7 @@ footer p {
 }
 
 .play-btn {
-  background-color: #222;
+  background-color: #191919FF;
   color: #eee;
   padding: 0.5rem 1rem;
   border-radius: 50%;
