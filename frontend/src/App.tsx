@@ -12,8 +12,8 @@ const App: React.FC = () => {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path="gameHub" element={<GameHub/>}/>
           <Route path="foodle" element={<Footdle />} />
-          <Route path="gameHub" element={<GameHub />} />
           <Route path="imgGuess" element={<ImgGuess />} />
         </Route>
       </Routes>

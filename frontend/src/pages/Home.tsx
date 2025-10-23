@@ -7,7 +7,7 @@ const Home: React.FC = () => {
     <div className="home-page">
       <PageTitle text="Football Quiz Games" />
       <div className="home-actions">
-        <Link to="/gamehub" className="play-btn">
+        <Link to="/gameHub" className="play-btn">
           Play
         </Link>
       </div>
