@@ -17,24 +17,24 @@ const GuessFootballer: React.FC = () => {
   };
 
   return (
-    <div className="guess-container">
-      <div className="guess-input-box">
-        <input
-          type="text"
-          placeholder="Write footballer..."
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-        <button onClick={handleGuess}>▶</button>
-      </div>
+    <div className="guess-area">
+  <div className="guesses-list">
+    {guesses.map((guess, i) => (
+      <MainModeComp key={i} playerName={guess} />
+    ))}
+  </div>
 
-      <div className="guesses-list">
-        {guesses.map((guess, i) => (
-          <MainModeComp key={i} playerName={guess} />
-        ))}
-      </div>
-    </div>
+  <div className="guess-input-box">
+    <input
+      type="text"
+      placeholder="Write footballer..."
+      value={inputValue}
+      onChange={(e) => setInputValue(e.target.value)}
+      onKeyDown={handleKeyDown}
+    />
+    <button onClick={handleGuess}>▶</button>
+  </div>
+</div>
   );
 };
 
