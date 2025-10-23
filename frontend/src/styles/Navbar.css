@@ -31,7 +31,7 @@
   color: #f0a500;
 }
 
-.foodle-btn {
+.navbar-btn {
   background-color: #f0a500;
   color: #111;
   padding: 0.5rem 1rem;
@@ -41,6 +41,6 @@
   transition: background-color 0.2s;
 }
 
-.foodle-btn:hover {
+.navbar-btn:hover {
   background-color: #d98e00;
 }
