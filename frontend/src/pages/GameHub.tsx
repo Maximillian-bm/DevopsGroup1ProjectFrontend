@@ -3,21 +3,27 @@ import { Link } from "react-router-dom";
 import PageTitle from "../components/PageTitle";
 import "../styles/GameHub.css";
 
-const GameHub: React.FC = () => {
-  const games = [
-    { id: "foodle", label: "Foodle", to: "/foodle" },
-    { id: "higher-lower", label: "Higher or Lower (coming soon)" },
-    { id: "transfer-history", label: "Transfer History (coming soon)" },
-    { id: "guess-image", label: "Guess an Image (coming soon)" },
-  ];
+interface GameConfig {
+  id: string;
+  label: string;
+  to?: string;
+}
 
+const games: GameConfig[] = [
+  { id: "foodle", label: "Foodle", to: "/foodle" },
+  { id: "higher-lower", label: "Higher\nor\nLower" },
+  { id: "transfer-history", label: "Transfer\nHistory" },
+  { id: "guess-image", label: "Guess\nan\nImage" },
+];
+
+const GameHub: React.FC = () => {
   return (
     <div className="gamehub-page">
       <PageTitle text="Games" />
       <div className="game-grid">
         {games.map((game) =>
           game.to ? (
-            <Link key={game.id} to={game.to} className="game-card">
+            <Link key={game.id} to={game.to} className="game-card game-card--link">
               <span>{game.label}</span>
             </Link>
           ) : (
