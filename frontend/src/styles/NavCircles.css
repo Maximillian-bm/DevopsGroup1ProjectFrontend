@@ -1,0 +1,111 @@
+/* Positioning: stick to the top center */
+.nav-circles {
+  position: absolute;        /* or fixed if you want it to stay on scroll */
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  pointer-events: none;      /* lets clicks pass through except on buttons */
+}
+
+.nav-circles__list {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: flex-start;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  pointer-events: auto;
+}
+
+.nav-circles__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 64px;
+}
+
+/* The circle */
+.nav-circles__btn {
+  width: 64px;
+  height: 64px;
+  border-radius: 9999px;
+  background: #f3f4f6; /* fallback if no bg passed */
+  display: grid;
+  place-items: center;
+  box-shadow:
+    0 8px 20px rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.6);
+  border: 1px solid rgba(0,0,0,.06);
+  text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  outline: none;
+}
+
+.nav-circles__btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 26px rgba(0,0,0,.22),
+    inset 0 1px 0 rgba(255,255,255,.7);
+  filter: brightness(1.02);
+}
+
+.nav-circles__btn:active {
+  transform: translateY(0);
+}
+
+/* Focus ring for a11y */
+.nav-circles__btn:focus-visible {
+  box-shadow:
+    0 0 0 4px rgba(59,130,246,.35),
+    0 8px 20px rgba(0,0,0,.18),
+    inset 0 1px 0 rgba(255,255,255,.6);
+}
+
+/* Active/selected state (current route) */
+.nav-circles__btn.is-active {
+  outline: none;
+  box-shadow:
+    0 14px 30px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255,255,255,.6);
+  position: relative;
+}
+
+.nav-circles__btn.is-active::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 3px solid rgba(99,102,241,.85); /* indigo ring */
+  pointer-events: none;
+}
+
+/* Icon inside */
+.nav-circles__icon {
+  width: 28px;
+  height: 28px;
+}
+
+.nav-circles__icon svg {
+  width: 100%;
+  height: 100%;
+  fill: #111827; /* change if you use colored icons */
+}
+
+/* Label under each circle */
+.nav-circles__label {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1;
+  color: #e5e7eb;
+  text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  white-space: nowrap;
+}
+
+/* Responsive tweaks */
+@media (max-width: 480px) {
+  .nav-circles__btn { width: 56px; height: 56px; }
+  .nav-circles__icon { width: 24px; height: 24px; }
+  .nav-circles__label { font-size: 11px; }
+}

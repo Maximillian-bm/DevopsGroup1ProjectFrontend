@@ -13,7 +13,7 @@ const Home: React.FC = () => {
         marginTop: "20vh"
         }}>Footdle</h1>
       <div style={{ marginTop: "40px" }}>
-        <Link to="/game-hub" className="play-btn">
+        <Link to="/main_mode" className="play-btn">
           Play
         </Link>
       </div>
