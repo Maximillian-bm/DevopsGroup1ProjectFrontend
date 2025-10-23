@@ -1,16 +1,14 @@
 import Navbar from "./Navbar";
 import Footer from "./Footer";
-import { ReactNode } from "react";
+import { Outlet } from "react-router-dom";
 
-interface LayoutProps {
-  children: ReactNode;
-}
-
-export default function Layout({ children }: LayoutProps) {
+export default function Layout() {
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50 text-gray-900">
+    <div className="app-layout">
       <Navbar />
-      <main className="flex-grow">{children}</main>
+      <main className="app-content">
+        <Outlet />
+      </main>
       <Footer />
     </div>
   );

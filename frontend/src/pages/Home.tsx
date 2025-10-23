@@ -1,13 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import PageTitle from "../components/PageTitle";
 
 const Home: React.FC = () => {
   return (
-    <div>
-      <h1>HEJ MED DIG</h1>
-      <div>
-        <Link to="/foodle" className="foodle-btn">
-          Foodle
+    <div className="home-page">
+      <PageTitle text="Football Quiz Games" />
+      <div className="home-actions">
+        <Link to="/gameHub" className="play-btn">
+          Play
         </Link>
       </div>
     </div>
