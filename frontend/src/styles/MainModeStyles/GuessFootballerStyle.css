@@ -1,7 +1,7 @@
 .guess-area {
   position: relative;
   width: 100%;
-  max-width: 1100px;
+  max-width: 770px;
   height: 70vh;               
   margin: 0 auto;
   display: flex;
