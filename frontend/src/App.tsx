@@ -4,6 +4,7 @@ import Foodle from "./pages/Foodle";
 import Home from "./pages/Home";
 import GameHub from "./pages/GameHub";
 import Layout from "./layout/Layout";
+import ImgGuess from "./pages/ImgGuess";
 
 const App: React.FC = () => {
   return (
@@ -12,7 +13,8 @@ const App: React.FC = () => {
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="foodle" element={<Foodle />} />
-          <Route path="gamehub" element={<GameHub />} />
+          <Route path="gameHub" element={<GameHub />} />
+          <Route path="imgGuess" element={<ImgGuess />} />
         </Route>
       </Routes>
     </Router>
