@@ -2,16 +2,18 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Foodle from "./pages/Foodle";
 import Home from "./pages/Home";
-import GameHub from "./pages/GameHub.tsx";
-import MainMode from "./pages/MainMode.tsx";
+import GameHub from "./pages/GameHub";
+import Layout from "./layout/Layout";
+
 const App: React.FC = () => {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Home/>}/>
-        <Route path="/foodle" element={<Foodle/>}/>
-        <Route path="/game-hub" element={<GameHub/>}/>
-        <Route path="/main_mode" element={<MainMode/>}/>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="foodle" element={<Foodle />} />
+          <Route path="gamehub" element={<GameHub />} />
+        </Route>
       </Routes>
     </Router>
   );

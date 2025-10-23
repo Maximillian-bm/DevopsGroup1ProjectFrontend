@@ -1,21 +1,15 @@
 import React from "react";
+import AppTitle from "../components/AppTitle";
 
-const Home: React.FC = () => {
-	return (
-		<div>
-			<h1 style={{
-				color: "white",
-				textShadow: "2px 2px 4px rgba(0, 0, 0, 0.5)",
-				fontSize: "96px",
-				fontFamily: "Nunito",
-				textAlign: "center",
-				marginTop: "20vh"
-			}}>Footdle</h1>
-			<div style={{marginTop: "40px"}}>
-
-			</div>
-		</div>
-	);
+const GameHub: React.FC = () => {
+  return (
+    <div className="gamehub-page">
+      <AppTitle />
+      <div className="home-actions">
+        {/* Game selection grid will live here */}
+      </div>
+    </div>
+  );
 };
 
-export default Home;
+export default GameHub;
