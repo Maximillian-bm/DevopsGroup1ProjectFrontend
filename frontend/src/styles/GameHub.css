@@ -12,14 +12,6 @@
   min-height: 100%;
 }
 
-.gamehub-page .page-title {
-  position: absolute;
-  top: 8vh;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-}
-
 .game-grid {
   position: absolute;
   top: 56%;
