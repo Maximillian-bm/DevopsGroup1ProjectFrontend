@@ -11,6 +11,8 @@
 html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
+  height: 100%;
+  overflow: hidden; /* prevent page scrolling */
 }
 
 /* 3. Improve text rendering and font scaling */
@@ -21,8 +23,14 @@ body {
   background-size: cover;         /* fill entire viewport */
   background-position: center;    /* center the field */
   background-repeat: no-repeat;
+  background-attachment: fixed;   /* keep background static */
   height: 100vh;
   font-family: Arial, sans-serif;
+  overflow: hidden;               /* lock scrolling */
+}
+
+#root {
+  height: 100%;
 }
 
 
