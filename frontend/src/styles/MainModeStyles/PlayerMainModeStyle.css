@@ -1,0 +1,70 @@
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 10px 15px;
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.player-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 80px;
+}
+
+.player-img {
+  width: 55px;
+  height: 55px;
+  border-radius: 8px;
+  background: #bbb;
+}
+
+.player-name {
+  font-size: 0.9rem;
+  color: #fff;
+  font-weight: 600;
+  margin-top: 5px;
+  text-align: center;
+}
+
+.player-stats {
+  display: flex;
+  gap: 10px;
+}
+
+.stat-box {
+  width: 80px;
+  height: 60px;
+  border-radius: 8px;
+  background: #2e7d32;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  opacity: 0.9;
+}
+
+.stat-value {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* Red / green classes (for API later) */
+.stat-box.correct {
+  background: #4caf50;
+}
+
+.stat-box.wrong {
+  background: #d32f2f;
+}
