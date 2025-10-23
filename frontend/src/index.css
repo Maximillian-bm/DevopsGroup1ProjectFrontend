@@ -49,7 +49,7 @@ body {
   flex-direction: column;
 }
 
-.app-title {
+.page-title {
   color: white;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
   font-size: 96px;
@@ -58,16 +58,14 @@ body {
   margin: 0;
 }
 
-.home-page,
-.gamehub-page {
+.home-page {
   position: relative;
   flex: 1;
   width: 100%;
   min-height: 100%;
 }
 
-.home-page .app-title,
-.gamehub-page .app-title {
+.home-page .page-title {
   position: absolute;
   top: 8vh;
   left: 50%;
@@ -75,8 +73,7 @@ body {
   margin: 0;
 }
 
-.home-page .home-actions,
-.gamehub-page .home-actions {
+.home-page .home-actions {
   position: absolute;
   top: 50%;
   left: 50%;
