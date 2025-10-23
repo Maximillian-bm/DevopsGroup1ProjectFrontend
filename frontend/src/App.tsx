@@ -10,7 +10,7 @@ const App: React.FC = () => {
       <Routes>
         <Route path="/" element={<Home/>}/>
         <Route path="/foodle" element={<Foodle/>}/>
-        <Route path="/game-hub" element={<GameHub/>}/>
+        <Route path="/gamehub" element={<GameHub/>}/>
       </Routes>
     </Router>
   );
