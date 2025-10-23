@@ -1,10 +1,10 @@
 import React from "react";
-import "../../styles/MainModeStyles/PlayerMainModeStyle.css";
+import "../../styles/footdle/FootdlePlayerStyle.css";
 interface PlayerProps {
   playerName: string;
 }
 
-const MainModeComp: React.FC<PlayerProps> = ({ playerName }) => {
+const FootdleComp: React.FC<PlayerProps> = ({ playerName }) => {
   const headers = ["Nation", "Position", "Club", "Liga", "Transfer", "Age", "Height"];
 
   return (
@@ -26,4 +26,4 @@ const MainModeComp: React.FC<PlayerProps> = ({ playerName }) => {
   );
 };
 
-export default MainModeComp;
+export default FootdleComp;

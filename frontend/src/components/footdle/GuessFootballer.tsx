@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import "../../styles/MainModeStyles/GuessFootballerStyle.css";
-import MainModeComp from "./MainModeComp";
+import "../../styles/footdle/GuessFootballerStyle.css";
+import FootdleComp from "./FootdleComp.tsx";
 
 const GuessFootballer: React.FC = () => {
   const [guesses, setGuesses] = useState<string[]>([]);
@@ -20,7 +20,7 @@ const GuessFootballer: React.FC = () => {
     <div className="guess-area">
   <div className="guesses-list">
     {guesses.map((guess, i) => (
-      <MainModeComp key={i} playerName={guess} />
+      <FootdleComp key={i} playerName={guess} />
     ))}
   </div>
 

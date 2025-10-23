@@ -5,7 +5,7 @@ import PageTitle from "../components/PageTitle";
 const Home: React.FC = () => {
   return (
     <div className="home-page">
-      <PageTitle text="Footdle" />
+      <PageTitle text="Football Quiz Games" />
       <div className="home-actions">
         <Link to="/gamehub" className="play-btn">
           Play

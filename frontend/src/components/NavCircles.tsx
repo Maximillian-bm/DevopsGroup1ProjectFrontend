@@ -7,7 +7,6 @@ const NavCircles: React.FC = () => {
 
   const navItems = [
     { label: "Home", route: "/" },
-    { label: "Main Mode", route: "/mainmode" },
     { label: "Game Hub", route: "/gamehub" },
     { label: "Foodle", route: "/foodle" },
   ];

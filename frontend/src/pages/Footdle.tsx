@@ -1,15 +1,13 @@
 import React from "react";
-import AppTitle from "../components/AppTitle";
-import GuessFootballer from "../components/Mainmode/GuessFootballer";
-import "../styles/MainModeStyles/MainModePageStyles.css";
+import GuessFootballer from "../components/footdle/GuessFootballer";
+import "../styles/footdle/FootdlePageStyles.css";
 import NavCircles from "../components/NavCircles";
+import PageTitle from "../components/PageTitle.tsx";
 
-const MainMode: React.FC = () => {
+const Footdle: React.FC = () => {
   return (
     <div className="footdle-page">
-      <div className="footdle-header">
-        <AppTitle />
-      </div>
+      <PageTitle text="Footdle"/>
       <NavCircles />
       <div className="footdle-content">
         <div className="footdle-results" />
@@ -21,4 +19,4 @@ const MainMode: React.FC = () => {
   );
 };
 
-export default MainMode;
+export default Footdle;
