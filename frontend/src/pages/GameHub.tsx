@@ -13,7 +13,7 @@ const games: GameConfig[] = [
   { id: "foodle", label: "Foodle", to: "/foodle" },
   { id: "higher-lower", label: "Higher\nor\nLower" },
   { id: "transfer-history", label: "Transfer\nHistory" },
-  { id: "guess-image", label: "Guess\nan\nImage" },
+  { id: "guess-image", label: "Guess\nthe\nImage", to: "/imgGuess" },
 ];
 
 const GameHub: React.FC = () => {
