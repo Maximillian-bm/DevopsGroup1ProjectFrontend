@@ -1,19 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import PageTitle from "../components/PageTitle";
 
 const Home: React.FC = () => {
   return (
-    <div>
-      <h1 style={{ 
-        color: "white", 
-        textShadow: "2px 2px 4px rgba(0, 0, 0, 0.5)",
-        fontSize: "96px",
-        fontFamily: "Nunito",
-        textAlign: "center",
-        marginTop: "20vh"
-        }}>Footdle</h1>
-      <div style={{ marginTop: "40px" }}>
-        <Link to="/game-hub" className="play-btn">
+    <div className="home-page">
+      <PageTitle text="Football Quiz Games" />
+      <div className="home-actions">
+        <Link to="/gameHub" className="play-btn">
           Play
         </Link>
       </div>

@@ -1,0 +1,86 @@
+.image-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  margin: auto;
+}
+
+.image-container img {
+  max-width: 100%;
+  height: 350px;
+  display: block;
+}
+
+.image.blurred {
+  filter: blur(10px);
+}
+
+.input-container {
+  height: 40px;
+  width: 275px;
+  text-align: center;
+  background-color: white;
+  border-radius: 100px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin: 16px auto;
+  padding: 10px;
+  outline: black;
+}
+
+.input-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.input {
+  width: 220px;
+  height: 34px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  border-radius: 100px;
+  padding: 0 12px;
+}
+
+.guess-input {
+  width: 220px;
+  height: 20px;
+  border: none;
+  outline: none;
+  font-size: 16px;
+  border-radius: 100px;
+  padding: 0 12px;
+  box-shadow: none;
+  background: none;
+}
+
+.guess-input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.submit-button {
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  outline: none;
+}
+
+.submit-button:hover {
+  background-color: transparent;
+  opacity: 0.8;
+}
+
+.submit-button img {
+  height: 16px;
+  width: 16px;
+  vertical-align: middle;
+}
+

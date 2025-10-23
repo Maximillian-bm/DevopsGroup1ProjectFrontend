@@ -8,11 +8,8 @@ const Navbar: React.FC = () => {
       <div className="navbar-logo">MyLogo</div>
       <ul className="navbar-links">
         <li><Link to="/">Home</Link></li>
-        <li>
-          <Link to="/foodle" className="foodle-btn">
-            Foodle
-          </Link>
-        </li>
+        <li><Link to="/gameHub">Games</Link></li>
+        <li><Link to="#" className="navbar-btn">Sign In</Link></li>
       </ul>
     </nav>
   );

@@ -1,21 +1,40 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import PageTitle from "../components/PageTitle";
+import "../styles/GameHub.css";
 
-const Home: React.FC = () => {
-	return (
-		<div>
-			<h1 style={{
-				color: "white",
-				textShadow: "2px 2px 4px rgba(0, 0, 0, 0.5)",
-				fontSize: "96px",
-				fontFamily: "Nunito",
-				textAlign: "center",
-				marginTop: "20vh"
-			}}>Footdle</h1>
-			<div style={{marginTop: "40px"}}>
+interface GameConfig {
+  id: string;
+  label: string;
+  to?: string;
+}
 
-			</div>
-		</div>
-	);
+const games: GameConfig[] = [
+  { id: "foodle", label: "Foodle", to: "/foodle" },
+  { id: "higher-lower", label: "Higher\nor\nLower" },
+  { id: "transfer-history", label: "Transfer\nHistory" },
+  { id: "guess-image", label: "Guess\nthe\nImage", to: "/imgGuess" },
+];
+
+const GameHub: React.FC = () => {
+  return (
+    <div className="gamehub-page">
+      <PageTitle text="Games" />
+      <div className="game-grid">
+        {games.map((game) =>
+          game.to ? (
+            <Link key={game.id} to={game.to} className="game-card game-card--link">
+              <span>{game.label}</span>
+            </Link>
+          ) : (
+            <div key={game.id} className="game-card game-card--disabled">
+              <span>{game.label}</span>
+            </div>
+          )
+        )}
+      </div>
+    </div>
+  );
 };
 
-export default Home;
+export default GameHub;

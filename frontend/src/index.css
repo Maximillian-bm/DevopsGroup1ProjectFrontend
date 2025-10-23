@@ -16,15 +16,21 @@ html {
 }
 
 /* 3. Improve text rendering and font scaling */
+@font-face {
+  font-family: "Jersey 20";
+  src: url("./assets/fonts/Jersey20-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+}
+
 body {
   margin: 0;
   padding: 0;
-  background-image: url('./assets/Background.png');
+  background-image: url('assets/images/Background.png');
   background-size: cover;         /* fill entire viewport */
   background-position: center;    /* center the field */
   background-repeat: no-repeat;
   background-attachment: fixed;   /* keep background static */
-  height: 100vh;
   font-family: Arial, sans-serif;
   overflow: hidden;               /* lock scrolling */
 }
@@ -35,6 +41,43 @@ body {
 
 
 /* ========= Layout Defaults ========= */
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-height: 100vh;
+  color: #fff;
+}
+
+.app-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-title {
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  font-size: 96px;
+  font-family: "Jersey 20", "Nunito", Arial, sans-serif;
+  text-align: center;
+  padding-top: 8vh;
+}
+
+.home-page {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 100%;
+}
+
+.home-page .home-actions {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
 
 main {
   flex: 1;
@@ -52,7 +95,7 @@ section {
 
 h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
-  color: #111;
+  color: inherit;
   line-height: 1.2;
 }
 
@@ -61,7 +104,7 @@ h2 { font-size: 2rem; }
 h3 { font-size: 1.5rem; }
 
 p {
-  color: #333;
+  color: inherit;
   margin-bottom: 1rem;
 }
 
@@ -116,14 +159,20 @@ button:hover {
 
 /* ========= Footer ========= */
 footer {
-  background-color: #111;
+  background-color: #191919FF;
   color: #ccc;
-  text-align: center;
-  padding: 40px 0;
+  height: 4vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+footer p {
+  margin: 0;
 }
 
 .play-btn {
-  background-color: #222;
+  background-color: #191919FF;
   color: #eee;
   padding: 0.5rem 1rem;
   border-radius: 50%;
