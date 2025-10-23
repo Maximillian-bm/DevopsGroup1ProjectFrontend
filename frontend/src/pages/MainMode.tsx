@@ -1,21 +1,22 @@
 import React from "react";
+import NavCircles from "../components/NavCircles";
+import AppTitle from "../components/AppTitle";
+import "../styles/NavCircles.css";
 
 const MainMode: React.FC = () => {
-    return (
-        <div>
-            <h1 style={{
-                color: "white",
-                textShadow: "2px 2px 4px rgba(0, 0, 0, 0.5)",
-                fontSize: "96px",
-                fontFamily: "Nunito",
-                textAlign: "center",
-                marginTop: "20vh"
-            }}>Dude</h1>
-            <div style={{marginTop: "40px"}}>
+  return (
+    <div className="main_mode" style={{ position: "relative", minHeight: "100vh" }}>
+      <AppTitle />
 
-            </div>
-        </div>
-    );
+      <div style={{ display: "flex", justifyContent: "center", marginTop: "10px" }}>
+        <NavCircles />
+      </div>
+
+      <div style={{ textAlign: "center", marginTop: "15vh" }}>
+        <h1>Ting </h1>
+      </div>
+    </div>
+  );
 };
 
 export default MainMode;
