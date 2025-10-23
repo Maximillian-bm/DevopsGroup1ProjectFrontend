@@ -1,0 +1,69 @@
+.footdle-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: transparent; /* ✅ allows stadium bg from global CSS */
+  padding: 0 20px;
+}
+
+/* Title */
+.footdle-header {
+  margin-top: 4vh;
+  text-align: center;
+}
+
+.footdle-header h1 {
+  font-size: 80px;
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  margin: 0;
+}
+
+/* Content area */
+.footdle-content {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  flex-grow: 1;
+  margin-top: 5vh;
+  padding-bottom: 8vh; /* ✅ leaves space for bottom box */
+}
+
+/* The player comparison area */
+.footdle-results {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px; /* ✅ more spacing between rows */
+}
+
+/* Guess input pinned bottom */
+.footdle-input-wrapper {
+  position: absolute;
+  bottom: 5vh;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .footdle-header h1 {
+    font-size: 52px;
+  }
+
+  .footdle-results {
+    gap: 18px;
+  }
+
+  .footdle-input-wrapper {
+    bottom: 3vh;
+  }
+}

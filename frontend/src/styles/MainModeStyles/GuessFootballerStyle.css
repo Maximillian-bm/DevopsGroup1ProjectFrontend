@@ -1,0 +1,46 @@
+.guess-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 30px;
+}
+
+.guess-input-box {
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 30px;
+  padding: 6px 12px;
+  width: 280px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+.guess-input-box input {
+  border: none;
+  outline: none;
+  flex: 1;
+  font-size: 15px;
+  border-radius: 30px;
+  padding: 6px 10px;
+}
+
+.guess-input-box button {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #222;
+  transition: transform 0.15s ease;
+}
+
+.guess-input-box button:hover {
+  transform: scale(1.15);
+}
+
+.guesses-list {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+}
