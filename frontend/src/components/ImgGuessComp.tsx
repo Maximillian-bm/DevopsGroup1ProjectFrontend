@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import Crille from "../assets/Crille.png";
 import "../styles/ImgGuess.css";
-import Submit from "../assets/Submit.png";
 import "../styles/footdle/GuessFootballerStyle.css";
 
 const ImgGuessComp: React.FC = () => {
