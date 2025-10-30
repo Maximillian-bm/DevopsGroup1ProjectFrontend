@@ -33,6 +33,8 @@ body {
   background-attachment: fixed;   /* keep background static */
   font-family: Arial, sans-serif;
   overflow: hidden;               /* lock scrolling */
+  font-family: "Jersey 20", "Nunito", Arial, sans-serif;
+
 }
 
 #root {
@@ -62,7 +64,7 @@ body {
   font-size: 96px;
   font-family: "Jersey 20", "Nunito", Arial, sans-serif;
   text-align: center;
-  padding-top: 8vh;
+  padding-top: 4vh;
 }
 
 .home-page {
@@ -70,13 +72,6 @@ body {
   flex: 1;
   width: 100%;
   min-height: 100%;
-}
-
-.home-page .home-actions {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
 }
 
 main {
@@ -187,4 +182,8 @@ footer p {
   display: grid;
   place-items: center;
   margin: 0 auto;
+}
+
+.home-page-title {
+  margin-top: 50px;
 }

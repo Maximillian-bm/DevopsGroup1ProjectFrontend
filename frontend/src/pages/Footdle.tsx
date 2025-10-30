@@ -8,10 +8,10 @@ const Footdle: React.FC = () => {
   return (
     <div className="footdle-page">
       <PageTitle text="Footdle" />
+      <NavCircles />
 
       <div className="footdle-body">
-        <NavCircles/>
-        <GuessFootballer/>
+        <GuessFootballer />
       </div>
     </div>
   );

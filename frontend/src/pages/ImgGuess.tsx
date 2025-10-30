@@ -1,12 +1,17 @@
 import React from "react";
 import ImgGuessComp from "../components/ImgGuessComp";
+import NavCircles from "../components/NavCircles";
+import "../styles/ImgGuess.css";
+import PageTitle from "../components/PageTitle";
 
 const ImgGuess: React.FC = () => {
   return (
     <div className="ImgGuess-page">
-      <ImgGuessComp />
-      <div className="home-actions">
-        {/* Game selection grid will live here */}
+      <PageTitle text="Footdle" />
+      <NavCircles />
+
+      <div className="ImgGuess-body">
+        <ImgGuessComp />
       </div>
     </div>
   );

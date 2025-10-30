@@ -9,6 +9,13 @@
   overflow: hidden;
 }
 
+.no-guesses {
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  font-size: 96px;
+  font-family: "Jersey 20", "Nunito", Arial, sans-serif;
+}
+
 .guess-list {
   flex: 1;
   display: flex;
@@ -23,6 +30,12 @@
 }
 
 .guess-input-box {
+  position: fixed;
+  left: 50%;
+  bottom: 60px;
+  transform: translateX(-50%);
+  z-index: 1000;
+
   margin: 20px 0;
   display: flex;
   align-items: center;
@@ -64,4 +77,13 @@
 .guess-list::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.35);
   border-radius: 10px;
+}
+
+input::placeholder,
+.guess-input::placeholder {
+  color: #000000;        
+  font-size: 1.1em;       
+  font-weight: bold;    
+  opacity: 1;            
+  letter-spacing: 1px;   
 }
