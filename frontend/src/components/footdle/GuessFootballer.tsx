@@ -19,11 +19,13 @@ const GuessFootballer: React.FC = () => {
   return (
     <div className="guess-area">
       <div className="guess-list">
-        {guesses.map((guess, i) => (
-          <FootdleComp key={i} playerName={guess}/>
-        ))}
+        {guesses.length === 0 ? (
+          <span className="no-guesses">No guesses yet!</span>
+          
+        ) : (
+          guesses.map((guess, i) => <FootdleComp key={i} playerName={guess} />)
+        )}
       </div>
-
       <div className="guess-input-box">
         <input
           type="text"
