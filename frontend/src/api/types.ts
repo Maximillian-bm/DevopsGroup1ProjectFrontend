@@ -74,6 +74,18 @@ export interface Player {
   latestTransfer: Transfer | null;
 }
 
+/**
+ * Lightweight search suggestion returned by /players/search/suggestions
+ */
+export interface PlayerSuggestion {
+  id: number;
+  name: string;
+  fullName?: string;
+  logoUrl?: string;
+  score: number;
+  displayName: string;
+}
+
 // ==================== Transfer History Types ====================
 
 /**

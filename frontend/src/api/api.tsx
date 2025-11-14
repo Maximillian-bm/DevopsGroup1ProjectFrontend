@@ -1,4 +1,4 @@
-import type {Player, LeagueInfo, TransferHistoryResponse} from './types';
+import type {Player, LeagueInfo, PlayerSuggestion, TransferHistoryResponse} from './types';
 
 class ApiService {
 	baseUrl: string;
@@ -70,6 +70,15 @@ class ApiService {
 
 	async searchPlayerByName(name: string): Promise<Player> {
 		return this.get<Player>(`/players/search?name=${encodeURIComponent(name)}`);
+	}
+
+	async searchPlayerSuggestions(name: string, limit = 5): Promise<PlayerSuggestion[]> {
+		const params = new URLSearchParams({
+			name,
+			limit: limit.toString(),
+		});
+
+		return this.get<PlayerSuggestion[]>(`/players/search/suggestions?${params.toString()}`);
 	}
 }
 
