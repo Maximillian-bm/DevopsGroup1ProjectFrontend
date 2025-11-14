@@ -5,10 +5,12 @@ import "../styles/footdle/FootdlePageStyles.css";
 import NavCircles from "../components/NavCircles";
 import PageTitle from "../components/PageTitle";
 import { getRandomMockPlayer } from "../api/mockData";
-import apiService from "../api/api.tsx";
 
-// Set to true to use mock data, false to use real API
-const USE_MOCK_DATA = false;
+// GAME CONFIGURATION:
+// - USE_MOCK_DATA_FOR_ANSWER: Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
+// - USE_REAL_API_FOR_SEARCH: Uses real API to search for players when user makes guesses
+const USE_MOCK_DATA_FOR_ANSWER = true;
+const USE_REAL_API_FOR_SEARCH = true; // Try using /players?name= endpoint
 
 interface FootdleProps {
   correctPlayer?: Player;
@@ -26,16 +28,18 @@ const Footdle: React.FC<FootdleProps> = ({ correctPlayer: propCorrectPlayer }) =
       return;
     }
 
-    if (USE_MOCK_DATA) {
+    if (USE_MOCK_DATA_FOR_ANSWER) {
       const player = getRandomMockPlayer();
       setCorrectPlayer(player);
       setIsLoading(false);
       return;
     }
 
+    // Fallback: This won't work until backend has a "get random player" endpoint
     const fetchCorrectPlayer = async () => {
       try {
-        const player = await apiService.getPlayerStats(1);
+        setError("Random player API not yet implemented. Using mock data.");
+        const player = getRandomMockPlayer();
         setCorrectPlayer(player);
       } catch (err) {
         setError(`Failed to load game: ${err instanceof Error ? err.message : 'Unknown error'}`);
@@ -54,7 +58,7 @@ const Footdle: React.FC<FootdleProps> = ({ correctPlayer: propCorrectPlayer }) =
       <div className="footdle-body">
         {isLoading && <div className="loading-message">Loading game...</div>}
         {error && <div className="error-message">{error}</div>}
-        {correctPlayer && <GuessFootballer correctPlayer={correctPlayer} useMockData={USE_MOCK_DATA} />}
+        {correctPlayer && <GuessFootballer correctPlayer={correctPlayer} useMockData={!USE_REAL_API_FOR_SEARCH} />}
       </div>
     </div>
   );
