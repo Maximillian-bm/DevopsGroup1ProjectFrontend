@@ -1,3 +1,5 @@
+import type {Player, LeagueInfo, TransferHistoryResponse} from './types';
+
 class ApiService {
   baseUrl: string;
   fallbackUrl: string;
@@ -10,7 +12,7 @@ class ApiService {
   }
 
   async makeRequest<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    let url = `${this.baseUrl}${endpoint}`;
+    const url = `${this.baseUrl}${endpoint}`;
     const defaultOptions: RequestInit = {
       headers: {
         'Content-Type': 'application/json',
@@ -38,24 +40,28 @@ class ApiService {
     return this.makeRequest<T>(endpoint, { method: 'GET' });
   }
 
-  async getPlayerStats<T = unknown>(playerId: number): Promise<T> {
-    return this.get<T>(`/${playerId}`);
+  async getPlayerStats(playerId: number): Promise<Player> {
+    return this.get<Player>(`/${playerId}`);
   }
 
   async getClubInfo<T = unknown>(clubName: string): Promise<T> {
     return this.get<T>(`/${clubName}`);
   }
 
-  async getPlayerWithClubLogo<T = unknown>(playerId: number): Promise<T> {
-    return this.get<T>(`/${playerId}/with-logo`);
+  async getPlayerWithClubLogo(playerId: number): Promise<Player> {
+    return this.get<Player>(`/${playerId}/with-logo`);
   }
 
-  async getPlayerLeagueAndClub<T = unknown>(playerId: number): Promise<T> {
-    return this.get<T>(`/${playerId}/statistics`);
+  async getPlayerLeagueAndClub(playerId: number): Promise<Player> {
+    return this.get<Player>(`/${playerId}/statistics`);
   }
 
-  async getLeagueInfo<T = unknown>(leagueName: string): Promise<T> {
-    return this.get<T>(`/${leagueName}`);
+  async getLeagueInfo(leagueName: string): Promise<LeagueInfo> {
+    return this.get<LeagueInfo>(`/${leagueName}`);
+  }
+
+  async getTransferHistory(playerId: number): Promise<TransferHistoryResponse> {
+    return this.get<TransferHistoryResponse>(`/${playerId}/transfer-history`);
   }
 }
 
