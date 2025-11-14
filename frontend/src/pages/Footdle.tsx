@@ -7,6 +7,7 @@ import PageTitle from "../components/PageTitle";
 import { getRandomMockPlayer } from "../api/mockData";
 import apiService from "../api/api.tsx";
 
+// Set to true to use mock data, false to use real API
 const USE_MOCK_DATA = false;
 
 interface FootdleProps {

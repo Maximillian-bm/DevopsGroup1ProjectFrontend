@@ -6,6 +6,20 @@
 // ==================== Player Types ====================
 
 /**
+ * Simple player response from backend /test or /{playerId} endpoints
+ */
+export interface SimplePlayer {
+  name: string;
+  age: number;
+  height: string;
+  nationality: string;
+  marketValue: string;
+  position: string;
+  club: string;
+  league: string;
+}
+
+/**
  * Basic club information for a player
  */
 export interface Club {
@@ -39,9 +53,11 @@ export interface Transfer {
 /**
  * Complete player model with profile and transfer information
  * Returned by:
- * - GET /api/{playerId}
- * - GET /api/{playerId}/with-logo
- * - GET /api/{playerId}/statistics
+ * - GET /api/players/{playerId}
+ * - GET /api/players/{playerId}/with-logo
+ * - GET /api/players/{playerId}/statistics
+ *
+ * Note: Backend uses PascalCase (C#) but ASP.NET Core serializes to camelCase by default
  */
 export interface Player {
   id: number;
@@ -261,4 +277,32 @@ export function isApiError(response: unknown): response is ApiError {
  */
 export function hasLatestTransfer(player: Player): player is Player & { latestTransfer: Transfer } {
   return player.latestTransfer !== null;
+}
+
+/**
+ * Convert SimplePlayer to Player format for Footdle game
+ */
+export function convertSimplePlayerToPlayer(simplePlayer: SimplePlayer, id: number): Player {
+  return {
+    id: id,
+    name: simplePlayer.name,
+    logoUrl: "", // Not available in simple format
+    age: simplePlayer.age,
+    height: simplePlayer.height,
+    nationality: simplePlayer.nationality,
+    marketValue: simplePlayer.marketValue,
+    position: simplePlayer.position,
+    club: {
+      clubName: simplePlayer.club,
+      clubID: "",
+      clubLogo: ""
+    },
+    league: {
+      leagueID: 0,
+      leagueName: simplePlayer.league,
+      leagueLogo: ""
+    },
+    transfers: [],
+    latestTransfer: null
+  };
 }
