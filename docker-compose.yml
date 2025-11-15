@@ -1,0 +1,33 @@
+services:
+  web:
+    build:
+      context: .
+      target: development
+    container_name: footdle-web
+    ports:
+      - "5173:5173"
+    volumes:
+      # Mount source code for hot-reload
+      - ./frontend:/app/frontend
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      - ./vite.config.ts:/app/vite.config.ts
+      - ./tsconfig.json:/app/tsconfig.json
+      - ./tsconfig.app.json:/app/tsconfig.app.json
+      - ./tsconfig.node.json:/app/tsconfig.node.json
+      - ./index.html:/app/index.html
+      - ./eslint.config.js:/app/eslint.config.js
+      # Prevent node_modules from being overwritten
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      # Use Docker service name to connect to backend
+      - VITE_API_BASE_URL=http://api:5000/api
+    networks:
+      - footdle-network
+    stdin_open: true
+    tty: true
+
+networks:
+  footdle-network:
+    external: true

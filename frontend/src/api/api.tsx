@@ -2,12 +2,13 @@ import type {Player, LeagueInfo, PlayerSuggestion, TransferHistoryResponse} from
 
 class ApiService {
 	baseUrl: string;
-	fallbackUrl: string;
 	timeout: number;
 
 	constructor() {
-		this.baseUrl = 'https://localhost:5000/api';
-		this.fallbackUrl = 'http://localhost:5000/api';
+		// Use environment variable if available, otherwise default to localhost
+		// In Docker: VITE_API_BASE_URL=http://api:5000/api
+		// In local dev: VITE_API_BASE_URL=http://localhost:5000/api (or use default)
+		this.baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 		this.timeout = 10000;
 	}
 
@@ -31,7 +32,7 @@ class ApiService {
 			}
 			return await response.json();
 		} catch (error) {
-			console.error('HTTPS request failed:', error);
+			console.error('API request failed:', error);
 			throw error;
 		}
 	}
