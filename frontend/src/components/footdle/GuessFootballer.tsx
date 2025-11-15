@@ -20,6 +20,7 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
   const [gameWon, setGameWon] = useState(false);
   const [suggestions, setSuggestions] = useState<PlayerSuggestion[]>([]);
   const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false);
+  const [suggestionError, setSuggestionError] = useState<string | null>(null);
   const trimmedInput = inputValue.trim();
   const needsMoreInput = trimmedInput.length > 0 && trimmedInput.length < MIN_QUERY_LENGTH;
 
@@ -27,17 +28,20 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
     if (!trimmedInput) {
       setSuggestions([]);
       setIsFetchingSuggestions(false);
+      setSuggestionError(null);
       return;
     }
 
     if (trimmedInput.length < MIN_QUERY_LENGTH) {
       setSuggestions([]);
       setIsFetchingSuggestions(false);
+      setSuggestionError(null);
       return;
     }
 
     let isCancelled = false;
     setIsFetchingSuggestions(true);
+    setSuggestionError(null);
 
     const debounceId = window.setTimeout(async () => {
       try {
@@ -54,17 +58,24 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
                 displayName: player.name
               }))
             );
+            setSuggestionError(null);
           }
         } else {
           const results = await apiService.searchPlayerSuggestions(trimmedInput, 5);
           if (!isCancelled) {
             setSuggestions(results);
+            setSuggestionError(null);
           }
         }
       } catch (err) {
         if (!isCancelled) {
           console.error("Failed to fetch player suggestions", err);
           setSuggestions([]);
+          setSuggestionError(
+            err instanceof Error && err.message.includes("Failed to fetch")
+              ? "Unable to connect to server. Please check your connection."
+              : `Failed to search players: ${err instanceof Error ? err.message : "Unknown error"}`
+          );
         }
       } finally {
         if (!isCancelled) {
@@ -129,6 +140,7 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
     setSuggestions([]);
     setIsFetchingSuggestions(false);
     setError(null);
+    setSuggestionError(null);
   };
 
   const renderSuggestionLabel = (suggestion: PlayerSuggestion) => {
@@ -189,7 +201,9 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
               </ul>
             )}
             {!isFetchingSuggestions && trimmedInput && !needsMoreInput && suggestions.length === 0 && (
-              <div className="suggestion-status">No matches found.</div>
+              <div className={suggestionError ? "suggestion-error" : "suggestion-status"}>
+                {suggestionError || "No matches found."}
+              </div>
             )}
             <div className="suggestion-hint">Select a player to submit your guess.</div>
           </div>

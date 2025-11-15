@@ -6,11 +6,8 @@ import NavCircles from "../components/NavCircles";
 import PageTitle from "../components/PageTitle";
 import { getRandomMockPlayer } from "../api/mockData";
 
-// GAME CONFIGURATION:
-// - USE_MOCK_DATA_FOR_ANSWER: Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
-// - USE_REAL_API_FOR_SEARCH: Uses real API to search for players when user makes guesses
-const USE_MOCK_DATA_FOR_ANSWER = true
-const USE_REAL_API_FOR_SEARCH = true // Try using /players?name= endpoint
+const USE_MOCK_DATA_FOR_ANSWER = true // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
+const USE_REAL_API_FOR_SEARCH = true // Uses real API to search for players when user makes guesses
 
 interface FootdleProps {
   correctPlayer?: Player

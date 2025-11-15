@@ -138,6 +138,14 @@
   color: #444;
 }
 
+.suggestion-error {
+  padding: 6px 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #d32f2f;
+  font-weight: 500;
+}
+
 .suggestion-hint {
   margin-top: 8px;
   font-size: 0.75rem;
