@@ -40,3 +40,5 @@ Thumbs.db
 
 # Optional coverage / test outputs
 coverage/
+
+settings.local*
