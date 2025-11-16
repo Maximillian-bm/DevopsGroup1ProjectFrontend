@@ -28,7 +28,11 @@ class ApiService {
 		try {
 			const response = await fetch(url, config);
 			if (!response.ok) {
-				throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+				const errorBody = await response.text().catch(() => "");
+				const errorMessage = errorBody?.trim().length
+					? `${response.statusText} - ${errorBody}`
+					: response.statusText;
+				throw new Error(`HTTP ${response.status}: ${errorMessage}`);
 			}
 			return await response.json();
 		} catch (error) {
