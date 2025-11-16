@@ -10,7 +10,7 @@ interface GuessFootballerProps {
   useMockData?: boolean;
 }
 
-const MIN_QUERY_LENGTH = 3;
+const MIN_QUERY_LENGTH = 1;
 
 const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMockData = false }) => {
   const [guesses, setGuesses] = useState<Player[]>([]);
