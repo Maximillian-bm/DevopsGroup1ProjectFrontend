@@ -19,7 +19,7 @@ const parseCost = (value: ApiPlayerResponse["cost"]): number | null => {
 };
 
 const normalizeApiPlayers = (
-  payload: ApiPlayerResponse[],
+  payload: ApiPlayerResponse[]
 ): HigherLowerPlayer[] =>
   payload
     .map((player) => {
@@ -79,13 +79,13 @@ const HigherLowerComp: React.FC = () => {
   const [playerPool, setPlayerPool] =
     useState<HigherLowerPlayer[]>(higherLowerPlayers);
   const [deck, setDeck] = useState<HigherLowerPlayer[]>(() =>
-    shufflePlayers(higherLowerPlayers),
+    shufflePlayers(higherLowerPlayers)
   );
   const [currentIndex, setCurrentIndex] = useState(1);
   const [score, setScore] = useState(0);
   const [isLoading, setIsLoading] = useState(Boolean(apiUrl));
   const [statusMessage, setStatusMessage] = useState(
-    apiUrl ? "Loading players..." : "Make a guess!",
+    apiUrl ? "Loading players..." : "Make a guess!"
   );
 
   useEffect(() => {
@@ -121,7 +121,7 @@ const HigherLowerComp: React.FC = () => {
         setStatusMessage(
           normalized.length >= 2
             ? "Make a guess!"
-            : "API returned too few players. Using demo data.",
+            : "API returned too few players. Using demo data."
         );
       } catch (error) {
         if (cancelled) return;
@@ -164,17 +164,26 @@ const HigherLowerComp: React.FC = () => {
     });
   };
 
-  const handleGuess = (guess: "higher" | "lower") => {
+  const handleGuess = (guess: "higher" | "same" | "lower") => {
     if (!previousPlayer || !currentPlayer) return;
 
     const difference = currentPlayer.cost - previousPlayer.cost;
-
-    if (difference === 0) {
-      setStatusMessage(
-        `${currentPlayer.name} costs the same as ${previousPlayer.name}!`,
-      );
+    console.log({ difference });
+    const guessIsSame = guess === "same";
+    if (guessIsSame) {
+      if (difference == 0) {
+        setScore((prev) => prev + 5);
+        setStatusMessage(
+          `${currentPlayer.name} costs the same as ${previousPlayer.name}!`
+        );
+      } else {
+        setScore((prev) => prev - 3);
+        setStatusMessage(
+          `Wrong! ${currentPlayer.name} is valued at ${currentPlayer.cost}M vs ${previousPlayer.cost}M.`
+        );
+      }
       moveToNextPair();
-      return;
+      return
     }
 
     const guessedHigher = guess === "higher";
@@ -184,14 +193,14 @@ const HigherLowerComp: React.FC = () => {
     if (isCorrect) {
       setScore((prev) => prev + 1);
       setStatusMessage(
-        `Correct! ${currentPlayer.name} is valued at ${currentPlayer.cost}M vs ${previousPlayer.cost}M.`,
+        `Correct! ${currentPlayer.name} is valued at ${currentPlayer.cost}M vs ${previousPlayer.cost}M.`
       );
     } else {
-      setScore(0);
+      setScore((prev) => prev - 1);
       setStatusMessage(
         `Wrong! ${currentPlayer.name} is ${Math.abs(difference)}M ${
           difference > 0 ? "higher" : "lower"
-        } than ${previousPlayer.name}.`,
+        } than ${previousPlayer.name}.`
       );
     }
 
@@ -201,6 +210,17 @@ const HigherLowerComp: React.FC = () => {
   return (
     <div className="higher-lower-comp">
       <header className="hl-header">
+        <div className="info">
+            Point System:
+            <br />
+                +1 point for a correct Higher/Lower guess
+                <br />
+                +5 points for a correct Same guess
+                <br />
+                -1 point for an incorrect Higher/Lower guess
+                <br />
+                -3 points for an incorrect Same guess
+        </div>
         <div className="hl-score">Score: {score}</div>
       </header>
 
@@ -216,6 +236,13 @@ const HigherLowerComp: React.FC = () => {
           disabled={!canPlayRound || isLoading}
         >
           Lower
+        </button>
+        <button
+          type="button"
+          onClick={() => handleGuess("same")}
+          disabled={!canPlayRound || isLoading}
+        >
+          Same
         </button>
         <button
           type="button"
