@@ -5,6 +5,7 @@ import GameHub from "./pages/GameHub";
 import Layout from "./layout/Layout";
 import ImgGuess from "./pages/ImgGuess";
 import Footdle from "./pages/Footdle.tsx";
+import HigherLower from "./pages/HigherLower.tsx";
 
 const App: React.FC = () => {
   return (
@@ -15,6 +16,7 @@ const App: React.FC = () => {
           <Route path="gameHub" element={<GameHub/>}/>
           <Route path="foodle" element={<Footdle />} />
           <Route path="imgGuess" element={<ImgGuess />} />
+          <Route path="higherLower" element={<HigherLower/>} />
         </Route>
       </Routes>
     </Router>
