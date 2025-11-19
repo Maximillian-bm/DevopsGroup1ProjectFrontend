@@ -172,7 +172,7 @@ const HigherLowerComp: React.FC = () => {
     const guessIsSame = guess === "same";
     if (guessIsSame) {
       if (difference == 0) {
-        setScore((prev) => prev + 3);
+        setScore((prev) => prev + 5);
         setStatusMessage(
           `${currentPlayer.name} costs the same as ${previousPlayer.name}!`
         );
@@ -210,6 +210,17 @@ const HigherLowerComp: React.FC = () => {
   return (
     <div className="higher-lower-comp">
       <header className="hl-header">
+        <div className="info">
+            Point System:
+            <br />
+                +1 point for a correct Higher/Lower guess
+                <br />
+                +5 points for a correct Same guess
+                <br />
+                -1 point for an incorrect Higher/Lower guess
+                <br />
+                -3 points for an incorrect Same guess
+        </div>
         <div className="hl-score">Score: {score}</div>
       </header>
 
