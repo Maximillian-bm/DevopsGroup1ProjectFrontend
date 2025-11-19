@@ -6,7 +6,7 @@ export type GuessStatus = "correct" | "wrong";
 export interface Guess {
   id: string;
   name: string;
-  imageUrl?: string; // <- will come from API later
+  imageUrl?: string; 
   status: GuessStatus;
 }
 

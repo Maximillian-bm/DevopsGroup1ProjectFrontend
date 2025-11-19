@@ -1,72 +1,142 @@
-import React, { useState, useEffect } from "react";
-import "../styles/footdle/FootdlePageStyles.css";
-import "../styles/TransferPage.css";
-import "../styles/footdle/GuessFootballerStyle.css";
-import NavCircles from "../components/NavCircles";
-import PageTitle from "../components/PageTitle";
-import GuessList from "../components/transfer/GuessList";
-import type { Guess } from "../components/transfer/GuessList";
-import TransferLogoRow from "../components/transfer/TransferLogoRow";
-import type { Club } from "../components/transfer/TransferLogoRow";
+import React, { useState, useEffect } from "react"
+import "../styles/footdle/FootdlePageStyles.css"
+import "../styles/TransferPage.css"
+import "../styles/footdle/GuessFootballerStyle.css"
+
+import NavCircles from "../components/NavCircles"
+import PageTitle from "../components/PageTitle"
+import GuessList, { type Guess } from "../components/transfer/GuessList"
+import TransferLogoRow, {
+  type Club as TransferClub,
+} from "../components/transfer/TransferLogoRow"
+
+import apiService from "../api/api"
+
+import type {
+  Player,
+  TransferHistoryResponse,
+  TransferWithClubLogos,
+} from "../api/types"
+
+// Id for the player used in this transfer guessing challenge
+const CHALLENGE_PLAYER_ID = 33481
+
+// Helper: build ordered club path from transfer history
+function buildClubPath(
+  transfers: TransferWithClubLogos[]
+): TransferClub[] {
+  const ordered: TransferClub[] = []
+  const seen = new Set<string>()
+
+  for (const t of transfers) {
+    // from club
+    if (t.fromClub?.id && !seen.has(t.fromClub.id)) {
+      ordered.push({
+        id: t.fromClub.id,
+        name: t.fromClub.name,
+        logoUrl: t.fromClub.logo,
+      })
+      seen.add(t.fromClub.id)
+    }
+
+    // to club
+    if (t.toClub?.id && !seen.has(t.toClub.id)) {
+      ordered.push({
+        id: t.toClub.id,
+        name: t.toClub.name,
+        logoUrl: t.toClub.logo,
+      })
+      seen.add(t.toClub.id)
+    }
+  }
+
+  return ordered
+}
 
 const TransferPage: React.FC = () => {
-  const [inputValue, setInputValue] = useState("");
-  const [clubs, setClubs] = useState<Club[]>([]);
-  const [guesses, setGuesses] = useState<Guess[]>([]);
+  const [inputValue, setInputValue] = useState("")
+  const [clubs, setClubs] = useState<TransferClub[]>([])
+  const [guesses, setGuesses] = useState<Guess[]>([])
+  const [correctPlayerName, setCorrectPlayerName] = useState<string | null>(
+    null
+  )
+  const [playerImageUrl, setPlayerImageUrl] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  // TEMP: mock “API” data – replace this with real fetch later
   useEffect(() => {
-// Til API integration
-// useEffect(() => {
-//   fetch("/api/transfer-of-the-day")
-//     .then((res) => res.json())
-//     .then((data) => {
-//       setClubs(data.clubs);     // each club has id, name, logoUrl
-//       setGuesses(data.guesses); // if you want to preload previous guesses
-//     });
-// }, []);
+    const loadChallenge = async () => {
+      try {
+        setIsLoading(true)
+        setError(null)
 
+        // 1) Get challenge player (name + image/club logo)
+        const player: Player = await apiService.getPlayerWithClubLogo(
+          CHALLENGE_PLAYER_ID
+        )
 
-    // These could come from your backend instead
-    setClubs([
-      { id: "santos", name: "Santos" },
-      { id: "barca", name: "Barcelona" },
-      { id: "psg", name: "PSG" },
-      { id: "alhilal", name: "Al Hilal" },
-      { id: "santos2", name: "Santos" },
-    ]);
+        setCorrectPlayerName(player.name)
+        // Assuming logoUrl is the player’s image here
+        setPlayerImageUrl(player.logoUrl || null)
 
-    setGuesses([]);
-    }, []);
+        // 2) Get transfer history
+        const history: TransferHistoryResponse =
+          await apiService.getTransferHistory(CHALLENGE_PLAYER_ID)
+
+        const clubPath = buildClubPath(history.transfers)
+        setClubs(clubPath)
+
+        setGuesses([])
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Unknown error"
+        setError(`Failed to load transfer data: ${msg}`)
+        setClubs([])
+        setGuesses([])
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadChallenge()
+  }, [])
 
   const handleGuess = () => {
-    if (!inputValue.trim()) return;
+    const trimmed = inputValue.trim()
+    if (!trimmed || !correctPlayerName) return
+
+    const isCorrect =
+      trimmed.toLowerCase() === correctPlayerName.toLowerCase()
 
     setGuesses((prev) => [
       ...prev,
       {
         id: Date.now().toString(),
-        name: inputValue.trim(),
-        status: "wrong", // later: check against answer from API
+        name: trimmed,
+        status: isCorrect ? "correct" : "wrong",
+        imageUrl: isCorrect ? playerImageUrl ?? undefined : undefined,
       },
-    ]);
+    ])
 
-    setInputValue("");
-  };
+    setInputValue("")
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      handleGuess();
-    }
-  };
+    if (e.key === "Enter") handleGuess()
+  }
 
   return (
     <div className="transfer-page">
-      <PageTitle text="Footdle" />
+      {/* Title no longer says "of the Day" */}
+      <PageTitle text="Transfer Guessing Game" />
       <NavCircles />
 
+      {isLoading && <div className="loading-message">Loading transfer...</div>}
+      {error && <div className="error-message">{error}</div>}
+
+      {/* transfer path – user guesses from these clubs */}
       <TransferLogoRow clubs={clubs} />
 
+      {/* guess history – correct guess shows small avatar */}
       <GuessList guesses={guesses} />
 
       <div className="guess-input-box">
@@ -80,7 +150,7 @@ const TransferPage: React.FC = () => {
         <button onClick={handleGuess}>▶</button>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default TransferPage;
+export default TransferPage
