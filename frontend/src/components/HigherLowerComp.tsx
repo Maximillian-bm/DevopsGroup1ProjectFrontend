@@ -1,27 +1,12 @@
 import React, { useState } from "react";
 import "../styles/HigherLower.css";
+import {
+  type HigherLowerPlayer,
+  higherLowerPlayers,
+} from "../assets/higherLowerInterface/interface";
 
-interface Player {
-  name: string;
-  img: string;
-  cost: number;
-}
-
-const placeholderImg = new URL("../assets/Crille.png", import.meta.url).href;
-
-const PLAYERS: Player[] = [
-  { name: "Erling Haaland", cost: 180, img: placeholderImg },
-  { name: "Jude Bellingham", cost: 150, img: placeholderImg },
-  { name: "Kylian Mbappe", cost: 190, img: placeholderImg },
-  { name: "Bukayo Saka", cost: 120, img: placeholderImg },
-  { name: "Pedri", cost: 110, img: placeholderImg },
-  { name: "Gavi", cost: 100, img: placeholderImg },
-  { name: "Declan Rice", cost: 120, img: placeholderImg },
-  { name: "Vinicius Junior", cost: 150, img: placeholderImg },
-];
-
-const shufflePlayers = (): Player[] => {
-  const shuffled = [...PLAYERS];
+const shufflePlayers = (): HigherLowerPlayer[] => {
+  const shuffled = [...higherLowerPlayers];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -30,7 +15,7 @@ const shufflePlayers = (): Player[] => {
 };
 
 const PlayerCard: React.FC<{
-  player?: Player;
+  player?: HigherLowerPlayer;
   label: string;
   hiddenCost?: boolean;
 }> = ({ player, label, hiddenCost = false }) => {
@@ -58,7 +43,7 @@ const PlayerCard: React.FC<{
 };
 
 const HigherLowerComp: React.FC = () => {
-  const [deck, setDeck] = useState<Player[]>(() => shufflePlayers());
+  const [deck, setDeck] = useState<HigherLowerPlayer[]>(() => shufflePlayers());
   const [currentIndex, setCurrentIndex] = useState(1);
   const [score, setScore] = useState(0);
   const [statusMessage, setStatusMessage] = useState("Make a guess!");
