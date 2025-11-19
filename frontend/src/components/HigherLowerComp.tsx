@@ -1,12 +1,43 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "../styles/HigherLower.css";
 import {
   type HigherLowerPlayer,
+  higherLowerPlaceholderImg,
   higherLowerPlayers,
 } from "../assets/higherLowerInterface/interface";
 
-const shufflePlayers = (): HigherLowerPlayer[] => {
-  const shuffled = [...higherLowerPlayers];
+type ApiPlayerResponse = {
+  name?: string;
+  cost?: number | string | null;
+  img?: string | null;
+};
+
+const parseCost = (value: ApiPlayerResponse["cost"]): number | null => {
+  if (value === null || value === undefined) return null;
+  const parsed = typeof value === "string" ? Number(value) : value;
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+const normalizeApiPlayers = (
+  payload: ApiPlayerResponse[],
+): HigherLowerPlayer[] =>
+  payload
+    .map((player) => {
+      const name = player.name?.trim();
+      const cost = parseCost(player.cost);
+
+      if (!name || cost === null) return null;
+
+      return {
+        name,
+        cost,
+        img: player.img?.trim() || higherLowerPlaceholderImg,
+      };
+    })
+    .filter((player): player is HigherLowerPlayer => Boolean(player));
+
+const shufflePlayers = (players: HigherLowerPlayer[]): HigherLowerPlayer[] => {
+  const shuffled = [...players];
   for (let i = shuffled.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -43,19 +74,90 @@ const PlayerCard: React.FC<{
 };
 
 const HigherLowerComp: React.FC = () => {
-  const [deck, setDeck] = useState<HigherLowerPlayer[]>(() => shufflePlayers());
+  const apiUrl = import.meta.env.VITE_HIGHER_LOWER_API;
+
+  const [playerPool, setPlayerPool] =
+    useState<HigherLowerPlayer[]>(higherLowerPlayers);
+  const [deck, setDeck] = useState<HigherLowerPlayer[]>(() =>
+    shufflePlayers(higherLowerPlayers),
+  );
   const [currentIndex, setCurrentIndex] = useState(1);
   const [score, setScore] = useState(0);
-  const [statusMessage, setStatusMessage] = useState("Make a guess!");
+  const [isLoading, setIsLoading] = useState(Boolean(apiUrl));
+  const [statusMessage, setStatusMessage] = useState(
+    apiUrl ? "Loading players..." : "Make a guess!",
+  );
+
+  useEffect(() => {
+    if (!apiUrl) {
+      setIsLoading(false);
+      setStatusMessage("Make a guess!");
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchPlayers = async () => {
+      try {
+        setIsLoading(true);
+        setStatusMessage("Loading players...");
+
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+          throw new Error(`Request failed (${response.status})`);
+        }
+
+        const payload = (await response.json()) as ApiPlayerResponse[];
+        if (cancelled) return;
+
+        const normalized = normalizeApiPlayers(payload);
+        const nextPool =
+          normalized.length >= 2 ? normalized : higherLowerPlayers;
+
+        setPlayerPool(nextPool);
+        setDeck(shufflePlayers(nextPool));
+        setCurrentIndex(1);
+        setScore(0);
+        setStatusMessage(
+          normalized.length >= 2
+            ? "Make a guess!"
+            : "API returned too few players. Using demo data.",
+        );
+      } catch (error) {
+        if (cancelled) return;
+        console.error("Failed to load higher/lower players:", error);
+        setPlayerPool(higherLowerPlayers);
+        setDeck(shufflePlayers(higherLowerPlayers));
+        setCurrentIndex(1);
+        setScore(0);
+        setStatusMessage("Unable to load API data. Using demo players.");
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchPlayers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [apiUrl]);
 
   const previousPlayer = deck[currentIndex - 1];
   const currentPlayer = deck[currentIndex];
+  const canPlayRound = Boolean(previousPlayer && currentPlayer);
+  const statusText =
+    !isLoading && !canPlayRound
+      ? "Need at least two players to play. Add more data to the API."
+      : statusMessage;
 
   const moveToNextPair = () => {
     setCurrentIndex((idx) => {
       const nextIndex = idx + 1;
       if (nextIndex >= deck.length) {
-        setDeck(shufflePlayers());
+        setDeck(shufflePlayers(playerPool));
         return 1;
       }
       return nextIndex;
@@ -99,10 +201,6 @@ const HigherLowerComp: React.FC = () => {
   return (
     <div className="higher-lower-comp">
       <header className="hl-header">
-        <div>
-          <h2>Higher or Lower</h2>
-          <p>Guess if the next player cost more or less than the previous one.</p>
-        </div>
         <div className="hl-score">Score: {score}</div>
       </header>
 
@@ -112,15 +210,25 @@ const HigherLowerComp: React.FC = () => {
       </div>
 
       <div className="hl-actions">
-        <button type="button" onClick={() => handleGuess("lower")}>
+        <button
+          type="button"
+          onClick={() => handleGuess("lower")}
+          disabled={!canPlayRound || isLoading}
+        >
           Lower
         </button>
-        <button type="button" onClick={() => handleGuess("higher")}>
+        <button
+          type="button"
+          onClick={() => handleGuess("higher")}
+          disabled={!canPlayRound || isLoading}
+        >
           Higher
         </button>
       </div>
 
-      <p className="hl-status">{statusMessage}</p>
+      <p className="hl-status">
+        {isLoading ? "Loading players..." : statusText}
+      </p>
     </div>
   );
 };
