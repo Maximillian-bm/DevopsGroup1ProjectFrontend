@@ -64,11 +64,13 @@ const PlayerCard: React.FC<{
       <span className="hl-card-label">{label}</span>
       <div className="hl-card-img-wrapper">
         <img src={player.img} alt={player.name} />
+        <div className="hl-card-overlay">
+          <h3>{player.name}</h3>
+          <p className="hl-card-cost">
+            {hiddenCost ? "??" : `${player.cost}M EUR`}
+          </p>
+        </div>
       </div>
-      <h3>{player.name}</h3>
-      <p className="hl-card-cost">
-        {hiddenCost ? "??" : `${player.cost}M EUR`}
-      </p>
     </div>
   );
 };
