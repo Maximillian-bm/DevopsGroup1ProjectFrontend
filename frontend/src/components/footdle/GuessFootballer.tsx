@@ -106,7 +106,7 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
           throw new Error("Player not found in mock data");
         }
       } else {
-        player = await apiService.getPlayerStats(suggestion.id);
+        player = await apiService.getPlayerLeagueAndClub(suggestion.id);
       }
 
       if (guesses.some((g) => g.id === player.id)) {
