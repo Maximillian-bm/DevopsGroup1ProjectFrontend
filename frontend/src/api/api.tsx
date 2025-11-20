@@ -54,7 +54,7 @@ class ApiService {
 	}
 
 	async getPlayerLeagueAndClub(playerId: number): Promise<Player> {
-		return this.get<Player>(`/players/${playerId}/statistics`);
+		return await this.get<Player>(`/players/${playerId}/statistics`);
 	}
 
 	async getTransferHistory(playerId: number): Promise<TransferHistoryResponse> {
