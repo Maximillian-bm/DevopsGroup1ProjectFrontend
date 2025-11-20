@@ -49,7 +49,7 @@ const FootdleComp: React.FC<PlayerProps> = ({ player, correctPlayer }) => {
       comparison: compareValues(player.club.clubName, correctPlayer.club.clubName)
     },
     {
-      label: "Liga",
+      label: "League",
       value: player.league.leagueName,
       comparison: compareValues(player.league.leagueName, correctPlayer.league.leagueName)
     },
@@ -72,7 +72,7 @@ const FootdleComp: React.FC<PlayerProps> = ({ player, correctPlayer }) => {
     { label: "Nation", value: player.nationality },
     { label: "Position", value: player.position },
     { label: "Club", value: player.club.clubName },
-    { label: "Liga", value: player.league.leagueName },
+    { label: "League", value: player.league.leagueName },
     { label: "Transfer", value: player.latestTransfer?.fee || "N/A" },
     { label: "Age", value: player.age.toString() },
     { label: "Height", value: player.height }
