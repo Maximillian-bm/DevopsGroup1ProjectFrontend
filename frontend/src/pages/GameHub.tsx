@@ -11,7 +11,7 @@ interface GameConfig {
 
 const games: GameConfig[] = [
   { id: "foodle", label: "Foodle", to: "/foodle" },
-  { id: "higher-lower", label: "Higher\nor\nLower" },
+  { id: "higher-lower", label: "Higher\nor\nLower", to: "/higherLower" },
   { id: "transfer-history", label: "Transfer\nHistory", to: "/transfer" },
   { id: "guess-image", label: "Guess\nthe\nImage", to: "/imgGuess" },
 ];
