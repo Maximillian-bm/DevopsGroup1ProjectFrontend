@@ -1,62 +1,90 @@
+import type {Player, LeagueInfo, PlayerSuggestion, TransferHistoryResponse} from './types';
+
 class ApiService {
-  baseUrl: string;
-  fallbackUrl: string;
-  timeout: number;
+	baseUrl: string;
+	timeout: number;
 
-  constructor() {
-    this.baseUrl = 'https://localhost:5000/api';
-    this.fallbackUrl = 'https://localhost:5001/api';
-    this.timeout = 10000;
-  }
+	constructor() {
+		// Use environment variable if available, otherwise default to localhost
+		// In Docker: VITE_API_BASE_URL=http://api:5000/api
+		// In local dev: VITE_API_BASE_URL=http://localhost:5000/api (or use default)
+		this.baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+		this.timeout = 10000;
+	}
 
-  async makeRequest<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    let url = `${this.baseUrl}${endpoint}`;
-    const defaultOptions: RequestInit = {
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
-      mode: 'cors',
-      credentials: 'omit',
-    } as RequestInit;
+	async makeRequest<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
+		const url = `${this.baseUrl}${endpoint}`;
+		const defaultOptions: RequestInit = {
+			headers: {
+				'Content-Type': 'application/json',
+				'Accept': 'application/json',
+			},
+			mode: 'cors',
+			credentials: 'omit',
+		} as RequestInit;
 
-    const config: RequestInit = { ...defaultOptions, ...options };
+		const config: RequestInit = {...defaultOptions, ...options};
 
-    try {
-      const response = await fetch(url, config);
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-      return await response.json();
-    } catch (error) {
-      console.error('HTTPS request failed:', error);
-      throw error;
-    }
-  }
+		try {
+			const response = await fetch(url, config);
+			if (!response.ok) {
+				const errorBody = await response.text().catch(() => "");
+				const errorMessage = errorBody?.trim().length
+					? `${response.statusText} - ${errorBody}`
+					: response.statusText;
+				throw new Error(`HTTP ${response.status}: ${errorMessage}`);
+			}
+			return await response.json();
+		} catch (error) {
+			console.error('API request failed:', error);
+			throw error;
+		}
+	}
 
-  async get<T = unknown>(endpoint: string): Promise<T> {
-    return this.makeRequest<T>(endpoint, { method: 'GET' });
-  }
+	async get<T = unknown>(endpoint: string): Promise<T> {
+		return this.makeRequest<T>(endpoint, {method: 'GET'});
+	}
 
-  async getPlayerStats<T = unknown>(playerId: number): Promise<T> {
-    return this.get<T>(`/${playerId}`);
-  }
+	async getPlayerStats(playerId: number): Promise<Player> {
+		return this.get<Player>(`/players/${playerId}`);
+	}
 
-  async getClubInfo<T = unknown>(clubName: string): Promise<T> {
-    return this.get<T>(`/${clubName}`);
-  }
+	async getPlayerWithClubLogo(playerId: number): Promise<Player> {
+		return this.get<Player>(`/players/${playerId}/with-logo`);
+	}
 
-  async getPlayerWithClubLogo<T = unknown>(playerId: number): Promise<T> {
-    return this.get<T>(`/${playerId}/with-logo`);
-  }
+	async getPlayerLeagueAndClub(playerId: number): Promise<Player> {
+		return await this.get<Player>(`/players/${playerId}/statistics`);
+	}
 
-  async getPlayerLeagueAndClub<T = unknown>(playerId: number): Promise<T> {
-    return this.get<T>(`/${playerId}/statistics`);
-  }
+	async getTransferHistory(playerId: number): Promise<TransferHistoryResponse> {
+		return this.get<TransferHistoryResponse>(`/players/${playerId}/transfer-history`);
+	}
 
-  async getLeagueInfo<T = unknown>(leagueName: string): Promise<T> {
-    return this.get<T>(`/${leagueName}`);
-  }
+	async getClubInfo<T = unknown>(clubName: string): Promise<T> {
+		return this.get<T>(`/clubs/${clubName}`);
+	}
+
+	async getClubInfoById<T = unknown>(clubId: string): Promise<T> {
+		return this.get<T>(`/clubs/byId/${clubId}`);
+	}
+
+	async getLeagueInfo(leagueId: number): Promise<LeagueInfo> {
+		return this.get<LeagueInfo>(`/leagues/${leagueId}`);
+	}
+
+	async searchPlayerByName(name: string): Promise<Player> {
+		return this.get<Player>(`/players/search?name=${encodeURIComponent(name)}`);
+	}
+
+	async searchPlayerSuggestions(name: string, limit = 5): Promise<PlayerSuggestion[]> {
+		const params = new URLSearchParams({
+			name,
+			limit: limit.toString(),
+		});
+
+		return this.get<PlayerSuggestion[]>(`/players/search/suggestions?${params.toString()}`);
+	}
 }
 
 const apiService = new ApiService();
