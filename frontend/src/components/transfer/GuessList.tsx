@@ -1,12 +1,11 @@
 import React from "react";
 import "../../styles/TransferPage.css";
+import type {Player} from "../../api/types.ts";
 
 export type GuessStatus = "correct" | "wrong";
 
 export interface Guess {
-  id: string;
-  name: string;
-  imageUrl?: string; 
+  player: Player;
   status: GuessStatus;
 }
 
@@ -19,21 +18,21 @@ const GuessList: React.FC<GuessListProps> = ({ guesses }) => {
     <div className="transfer-guess-list">
       {guesses.map((guess) => (
         <div
-          key={guess.id}
+          key={guess.player.id}
           className={`transfer-guess-box transfer-guess-box--${guess.status}`}
         >
-          {guess.imageUrl ? (
+          {guess.player.logoUrl ? (
             <img
-              src={guess.imageUrl}
-              alt={guess.name}
+              src={guess.player.logoUrl}
+              alt={guess.player.name}
               className="transfer-guess-avatar"
             />
           ) : (
             <div className="transfer-guess-avatar guess-avatar-placeholder">
-              {guess.name.charAt(0)}
+              {guess.player.name.charAt(0)}
             </div>
           )}
-          <span className="transfer-guess-name">{guess.name}</span>
+          <span className="transfer-guess-name">{guess.player.name}</span>
         </div>
       ))}
     </div>

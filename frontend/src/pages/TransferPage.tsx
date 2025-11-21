@@ -5,15 +5,16 @@ import "../styles/footdle/GuessFootballerStyle.css"
 
 import NavCircles from "../components/NavCircles"
 import PageTitle from "../components/PageTitle"
-import GuessList, { type Guess } from "../components/transfer/GuessList"
+import GuessList, {type Guess, type GuessStatus} from "../components/transfer/GuessList"
 import TransferLogoRow, {
   type Club as TransferClub,
 } from "../components/transfer/TransferLogoRow"
+import PlayerSearchInput from "../components/PlayerSearchInput"
 
 import apiService from "../api/api"
 
 import type {
-  Player,
+  Player, PlayerSuggestion,
   TransferHistoryResponse,
   TransferWithClubLogos,
 } from "../api/types"
@@ -53,16 +54,17 @@ function buildClubPath(
   return ordered
 }
 
-const TransferPage: React.FC = () => {
+interface TransferPageProps {
+  correctPlayer: Player;
+}
+
+const TransferPage: React.FC<TransferPageProps> = ({correctPlayer}) => {
+  const [guesses, setGuesses] = useState<Guess[]>([])
   const [inputValue, setInputValue] = useState("")
   const [clubs, setClubs] = useState<TransferClub[]>([])
-  const [guesses, setGuesses] = useState<Guess[]>([])
-  const [correctPlayerName, setCorrectPlayerName] = useState<string | null>(
-    null
-  )
-  const [playerImageUrl, setPlayerImageUrl] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [gameWon, setGameWon] = useState(false);
 
   useEffect(() => {
     const loadChallenge = async () => {
@@ -76,10 +78,6 @@ const TransferPage: React.FC = () => {
         )
 
         console.log(player)
-
-        setCorrectPlayerName(player.name)
-        // Assuming logoUrl is the player’s image here
-        setPlayerImageUrl(player.logoUrl || null)
 
         // 2) Get transfer history
         const history: TransferHistoryResponse =
@@ -102,28 +100,34 @@ const TransferPage: React.FC = () => {
     loadChallenge()
   }, [])
 
-  const handleGuess = () => {
-    const trimmed = inputValue.trim()
-    if (!trimmed || !correctPlayerName) return
+  const handleGuess = async (suggestion: PlayerSuggestion) => {
+    if (isLoading || gameWon) return;
 
-    const isCorrect =
-      trimmed.toLowerCase() === correctPlayerName.toLowerCase()
+    setIsLoading(true);
+    setError(null);
 
-    setGuesses((prev) => [
-      ...prev,
-      {
-        id: Date.now().toString(),
-        name: trimmed,
-        status: isCorrect ? "correct" : "wrong",
-        imageUrl: isCorrect ? playerImageUrl ?? undefined : undefined,
-      },
-    ])
+    try {
+      const player: Player = await apiService.getPlayerLeagueAndClub(suggestion.id);
 
-    setInputValue("")
-  }
+      console.log(player)
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") handleGuess()
+      if (guesses.some((g) => g.player.id === player.id)) {
+        setError("You already guessed this player!");
+        return;
+      }
+
+      const isCorrect = player.id === correctPlayer.id;
+
+      setGuesses((prev) => [...prev, {player, isCorrect ? "correct" : "wrong"}]);
+
+      if (player.id === correctPlayer.id) {
+        setGameWon(true);
+      }
+    } catch (err) {
+      setError(`Failed to fetch player: ${err instanceof Error ? err.message : "Unknown error"}`);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -141,16 +145,15 @@ const TransferPage: React.FC = () => {
       {/* guess history – correct guess shows small avatar */}
       <GuessList guesses={guesses} />
 
-      <div className="guess-input-box">
-        <input
-          type="text"
-          placeholder="Write footballer..."
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-        <button onClick={handleGuess}>▶</button>
-      </div>
+      <PlayerSearchInput
+        inputValue={inputValue}
+        setInputValue={setInputValue}
+        onSelect={handleGuess}
+        placeholder="Name of player..."
+        disabled={isLoading || gameWon}
+        showSuggestions={true}
+        showClearButton={false}
+      />
     </div>
   )
 }
