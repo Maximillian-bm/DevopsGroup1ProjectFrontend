@@ -75,6 +75,8 @@ const TransferPage: React.FC = () => {
           CHALLENGE_PLAYER_ID
         )
 
+        console.log(player)
+
         setCorrectPlayerName(player.name)
         // Assuming logoUrl is the player’s image here
         setPlayerImageUrl(player.logoUrl || null)

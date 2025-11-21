@@ -109,6 +109,8 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
         player = await apiService.getPlayerLeagueAndClub(suggestion.id);
       }
 
+      console.log(player)
+
       if (guesses.some((g) => g.id === player.id)) {
         setError("You already guessed this player!");
         return;
