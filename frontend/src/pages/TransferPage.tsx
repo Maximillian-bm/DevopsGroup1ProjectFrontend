@@ -5,7 +5,7 @@ import "../styles/footdle/GuessFootballerStyle.css"
 
 import NavCircles from "../components/NavCircles"
 import PageTitle from "../components/PageTitle"
-import GuessList, {type Guess, type GuessStatus} from "../components/transfer/GuessList"
+import GuessList, {type Guess} from "../components/transfer/GuessList"
 import TransferLogoRow, {
   type Club as TransferClub,
 } from "../components/transfer/TransferLogoRow"
@@ -118,7 +118,7 @@ const TransferPage: React.FC<TransferPageProps> = ({correctPlayer}) => {
 
       const isCorrect = player.id === correctPlayer.id;
 
-      setGuesses((prev) => [...prev, {player, isCorrect ? "correct" : "wrong"}]);
+      setGuesses((prev) => [...prev, {player, status: isCorrect ? "correct" : "wrong"}]);
 
       if (player.id === correctPlayer.id) {
         setGameWon(true);
