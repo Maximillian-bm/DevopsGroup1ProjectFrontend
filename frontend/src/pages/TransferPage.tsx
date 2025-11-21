@@ -49,26 +49,30 @@ const TransferPage: React.FC<TransferPageProps> = ({ correctPlayer: propCorrectP
     }
 
     // Fallback: This won't work until backend has an endpoint for the correct player
-    try {
-      setError("Random player API not yet implemented. Using mock data.")
-      const player: Player = await apiService.getPlayerWithClubLogo(CHALLENGE_PLAYER_ID)
-      setCorrectPlayer(player)
-    } catch (err) {
-      setError(`Failed to load game: ${err instanceof Error ? err.message : 'Unknown error'}`)
+    const loadChallenge = async () => {
+      try {
+        setError("Random player API not yet implemented. Using mock data.")
+        const player: Player = await apiService.getPlayerWithClubLogo(CHALLENGE_PLAYER_ID)
+        setCorrectPlayer(player)
+      } catch (err) {
+        setError(`Failed to load game: ${err instanceof Error ? err.message : 'Unknown error'}`)
+      }
+
+      try {
+        // 2) Get transfer history
+        const history: TransferHistoryResponse = await apiService.getTransferHistory(CHALLENGE_PLAYER_ID)
+        const clubPath = buildClubPath(history.transfers)
+        setClubs(clubPath)
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Unknown error"
+        setError(`Failed to load transfer data: ${msg}`)
+        setClubs([])
+      }
+
+      setIsLoading(false)
     }
 
-    try {
-      // 2) Get transfer history
-      const history: TransferHistoryResponse = await apiService.getTransferHistory(CHALLENGE_PLAYER_ID)
-      const clubPath = buildClubPath(history.transfers)
-      setClubs(clubPath)
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Unknown error"
-      setError(`Failed to load transfer data: ${msg}`)
-      setClubs([])
-    }
-
-    setIsLoading(false)
+    loadChallenge()
   }, [propCorrectPlayer])
 
   return (
