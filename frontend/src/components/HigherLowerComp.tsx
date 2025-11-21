@@ -47,13 +47,12 @@ const shufflePlayers = (players: HigherLowerPlayer[]): HigherLowerPlayer[] => {
 
 const PlayerCard: React.FC<{
   player?: HigherLowerPlayer;
-  label: string;
   hiddenCost?: boolean;
-}> = ({ player, label, hiddenCost = false }) => {
+  children?: React.ReactNode;
+}> = ({ player, hiddenCost = false, children }) => {
   if (!player) {
     return (
       <div className="hl-card empty-card">
-        <span className="hl-card-label">{label}</span>
         <p>Add more players to start the game.</p>
       </div>
     );
@@ -61,14 +60,16 @@ const PlayerCard: React.FC<{
 
   return (
     <div className="hl-card">
-      <span className="hl-card-label">{label}</span>
       <div className="hl-card-img-wrapper">
         <img src={player.img} alt={player.name} />
         <div className="hl-card-overlay">
           <h3>{player.name}</h3>
           <p className="hl-card-cost">
-            {hiddenCost ? "??" : `${player.cost}M EUR`}
+            {hiddenCost ? "" : `${player.cost}M EUR`}
           </p>
+          {children ? (
+            <div className="hl-card-actions">{children}</div>
+          ) : null}
         </div>
       </div>
     </div>
@@ -170,27 +171,10 @@ const HigherLowerComp: React.FC = () => {
     if (!previousPlayer || !currentPlayer) return;
 
     const difference = currentPlayer.cost - previousPlayer.cost;
-    console.log({ difference });
-    const guessIsSame = guess === "same";
-    if (guessIsSame) {
-      if (difference == 0) {
-        setScore((prev) => prev + 5);
-        setStatusMessage(
-          `${currentPlayer.name} costs the same as ${previousPlayer.name}!`
-        );
-      } else {
-        setScore((prev) => prev - 3);
-        setStatusMessage(
-          `Wrong! ${currentPlayer.name} is valued at ${currentPlayer.cost}M vs ${previousPlayer.cost}M.`
-        );
-      }
-      moveToNextPair();
-      return
-    }
-
+    console.log({ difference, guess });
     const guessedHigher = guess === "higher";
     const isCorrect =
-      (guessedHigher && difference > 0) || (!guessedHigher && difference < 0);
+      (guessedHigher && difference >= 0) || (!guessedHigher && difference <= 0);
 
     if (isCorrect) {
       setScore((prev) => prev + 1);
@@ -198,7 +182,7 @@ const HigherLowerComp: React.FC = () => {
         `Correct! ${currentPlayer.name} is valued at ${currentPlayer.cost}M vs ${previousPlayer.cost}M.`
       );
     } else {
-      setScore((prev) => prev - 1);
+      setScore(0);
       setStatusMessage(
         `Wrong! ${currentPlayer.name} is ${Math.abs(difference)}M ${
           difference > 0 ? "higher" : "lower"
@@ -211,53 +195,28 @@ const HigherLowerComp: React.FC = () => {
 
   return (
     <div className="higher-lower-comp">
-      <header className="hl-header">
-        <div className="info">
-            Point System:
-            <br />
-                +1 point for a correct Higher/Lower guess
-                <br />
-                +5 points for a correct Same guess
-                <br />
-                -1 point for an incorrect Higher/Lower guess
-                <br />
-                -3 points for an incorrect Same guess
-        </div>
-        <div className="hl-score">Score: {score}</div>
-      </header>
-
       <div className="hl-cards">
-        <PlayerCard player={previousPlayer} label="Previous player" />
-        <PlayerCard player={currentPlayer} label="Current player" hiddenCost />
+        <PlayerCard player={previousPlayer}>
+          <div className="hl-score">Score: {score}</div>
+        </PlayerCard>
+        <PlayerCard player={currentPlayer} hiddenCost>
+          <button
+            type="button"
+            onClick={() => handleGuess("lower")}
+            disabled={!canPlayRound || isLoading}
+          >
+            Lower
+          </button>
+          <button
+            type="button"
+            onClick={() => handleGuess("higher")}
+            disabled={!canPlayRound || isLoading}
+          >
+            Higher
+          </button>
+        </PlayerCard>
+        
       </div>
-
-      <div className="hl-actions">
-        <button
-          type="button"
-          onClick={() => handleGuess("lower")}
-          disabled={!canPlayRound || isLoading}
-        >
-          Lower
-        </button>
-        <button
-          type="button"
-          onClick={() => handleGuess("same")}
-          disabled={!canPlayRound || isLoading}
-        >
-          Same
-        </button>
-        <button
-          type="button"
-          onClick={() => handleGuess("higher")}
-          disabled={!canPlayRound || isLoading}
-        >
-          Higher
-        </button>
-      </div>
-
-      <p className="hl-status">
-        {isLoading ? "Loading players..." : statusText}
-      </p>
     </div>
   );
 };
