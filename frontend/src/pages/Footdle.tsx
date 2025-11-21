@@ -6,8 +6,8 @@ import NavCircles from "../components/NavCircles";
 import PageTitle from "../components/PageTitle";
 import { getRandomMockPlayer } from "../api/mockData";
 
-const USE_MOCK_DATA_FOR_ANSWER = true // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
-const USE_REAL_API_FOR_SEARCH = true // Uses real API to search for players when user makes guesses
+const USE_API_FOR_ANSWER = false // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
+const USE_API_FOR_SEARCH = true // Uses real API to search for players when user makes guesses
 
 interface FootdleProps {
   correctPlayer?: Player
@@ -25,26 +25,23 @@ const Footdle: React.FC<FootdleProps> = ({ correctPlayer: propCorrectPlayer }) =
       return
     }
 
-    if (USE_MOCK_DATA_FOR_ANSWER) {
+    if (!USE_API_FOR_ANSWER) {
       const player = getRandomMockPlayer()
       setCorrectPlayer(player)
       setIsLoading(false)
       return
     }
 
-    // Fallback: This won't work until backend has a "get random player" endpoint
-    const fetchCorrectPlayer = async () => {
-      try {
-        setError("Random player API not yet implemented. Using mock data.")
-        const player = getRandomMockPlayer()
-        setCorrectPlayer(player)
-      } catch (err) {
-        setError(`Failed to load game: ${err instanceof Error ? err.message : 'Unknown error'}`)
-      } finally {
-        setIsLoading(false)
-      }
+    // Fallback: This won't work until backend has an endpoint for the correct player
+    try {
+      setError("Random player API not yet implemented. Using mock data.")
+      const player = getRandomMockPlayer()
+      setCorrectPlayer(player)
+    } catch (err) {
+      setError(`Failed to load game: ${err instanceof Error ? err.message : 'Unknown error'}`)
+    } finally {
+      setIsLoading(false)
     }
-    fetchCorrectPlayer()
   }, [propCorrectPlayer])
 
   return (
@@ -55,7 +52,7 @@ const Footdle: React.FC<FootdleProps> = ({ correctPlayer: propCorrectPlayer }) =
       <div className="footdle-body">
         {isLoading && <div className="loading-message">Loading game...</div>}
         {error && <div className="error-message">{error}</div>}
-        {correctPlayer && <GuessFootballer correctPlayer={correctPlayer} useMockData={!USE_REAL_API_FOR_SEARCH} />}
+        {correctPlayer && <GuessFootballer correctPlayer={correctPlayer} useMockData={!USE_API_FOR_SEARCH} />}
       </div>
     </div>
   )

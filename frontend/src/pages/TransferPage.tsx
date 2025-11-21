@@ -5,22 +5,87 @@ import "../styles/footdle/GuessFootballerStyle.css"
 
 import NavCircles from "../components/NavCircles"
 import PageTitle from "../components/PageTitle"
-import GuessList, {type Guess} from "../components/transfer/GuessList"
-import TransferLogoRow, {
-  type Club as TransferClub,
-} from "../components/transfer/TransferLogoRow"
-import PlayerSearchInput from "../components/PlayerSearchInput"
+import GuessTransfer from "../components/transfer/GuessTransfer"
+import type { Club as TransferClub } from "../components/transfer/TransferLogoRow"
 
 import apiService from "../api/api"
 
 import type {
-  Player, PlayerSuggestion,
+  Player,
   TransferHistoryResponse,
   TransferWithClubLogos,
 } from "../api/types"
+import {getRandomMockPlayer} from "../api/mockData.ts";
 
 // Id for the player used in this transfer guessing challenge
 const CHALLENGE_PLAYER_ID = 33481
+
+const USE_API_FOR_ANSWER = false // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
+const USE_API_FOR_SEARCH = true // Uses real API to search for players when user makes guesses
+
+interface TransferPageProps {
+  correctPlayer?: Player
+}
+
+const TransferPage: React.FC<TransferPageProps> = ({ correctPlayer: propCorrectPlayer }) => {
+  const [correctPlayer, setCorrectPlayer] = useState<Player | null>(propCorrectPlayer || null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const [clubs, setClubs] = useState<TransferClub[]>([])
+
+  useEffect(() => {
+    if (propCorrectPlayer) {
+      setCorrectPlayer(propCorrectPlayer)
+      setIsLoading(false)
+      return
+    }
+
+    if (!USE_API_FOR_ANSWER) {
+      const player = getRandomMockPlayer()
+      setCorrectPlayer(player)
+      setIsLoading(false)
+      return
+    }
+
+    // Fallback: This won't work until backend has an endpoint for the correct player
+    try {
+      setError("Random player API not yet implemented. Using mock data.")
+      const player: Player = await apiService.getPlayerWithClubLogo(CHALLENGE_PLAYER_ID)
+      setCorrectPlayer(player)
+    } catch (err) {
+      setError(`Failed to load game: ${err instanceof Error ? err.message : 'Unknown error'}`)
+    }
+
+    try {
+      // 2) Get transfer history
+      const history: TransferHistoryResponse = await apiService.getTransferHistory(CHALLENGE_PLAYER_ID)
+      const clubPath = buildClubPath(history.transfers)
+      setClubs(clubPath)
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Unknown error"
+      setError(`Failed to load transfer data: ${msg}`)
+      setClubs([])
+    }
+
+    setIsLoading(false)
+  }, [propCorrectPlayer])
+
+  return (
+    <div className="transfer-page">
+      <PageTitle text="Transfer Guessing Game" />
+      <NavCircles />
+
+      <div className="transfer-body">
+        {isLoading && <div className="loading-message">Loading transfer...</div>}
+        {error && <div className="error-message">{error}</div>}
+        {correctPlayer && clubs.length > 0 && <GuessTransfer correctPlayer={correctPlayer} useMockData={!USE_API_FOR_SEARCH} clubs={clubs} />}
+      </div>
+    </div>
+  )
+}
+
+export default TransferPage
 
 // Helper: build ordered club path from transfer history
 function buildClubPath(
@@ -53,109 +118,3 @@ function buildClubPath(
 
   return ordered
 }
-
-interface TransferPageProps {
-  correctPlayer: Player;
-}
-
-const TransferPage: React.FC<TransferPageProps> = ({correctPlayer}) => {
-  const [guesses, setGuesses] = useState<Guess[]>([])
-  const [inputValue, setInputValue] = useState("")
-  const [clubs, setClubs] = useState<TransferClub[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [gameWon, setGameWon] = useState(false);
-
-  useEffect(() => {
-    const loadChallenge = async () => {
-      try {
-        setIsLoading(true)
-        setError(null)
-
-        // 1) Get challenge player (name + image/club logo)
-        const player: Player = await apiService.getPlayerWithClubLogo(
-          CHALLENGE_PLAYER_ID
-        )
-
-        console.log(player)
-
-        // 2) Get transfer history
-        const history: TransferHistoryResponse =
-          await apiService.getTransferHistory(CHALLENGE_PLAYER_ID)
-
-        const clubPath = buildClubPath(history.transfers)
-        setClubs(clubPath)
-
-        setGuesses([])
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "Unknown error"
-        setError(`Failed to load transfer data: ${msg}`)
-        setClubs([])
-        setGuesses([])
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadChallenge()
-  }, [])
-
-  const handleGuess = async (suggestion: PlayerSuggestion) => {
-    if (isLoading || gameWon) return;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const player: Player = await apiService.getPlayerLeagueAndClub(suggestion.id);
-
-      console.log(player)
-
-      if (guesses.some((g) => g.player.id === player.id)) {
-        setError("You already guessed this player!");
-        return;
-      }
-
-      const isCorrect = player.id === correctPlayer.id;
-
-      setGuesses((prev) => [...prev, {player, status: isCorrect ? "correct" : "wrong"}]);
-
-      if (player.id === correctPlayer.id) {
-        setGameWon(true);
-      }
-    } catch (err) {
-      setError(`Failed to fetch player: ${err instanceof Error ? err.message : "Unknown error"}`);
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  return (
-    <div className="transfer-page">
-      {/* Title no longer says "of the Day" */}
-      <PageTitle text="Transfer Guessing Game" />
-      <NavCircles />
-
-      {isLoading && <div className="loading-message">Loading transfer...</div>}
-      {error && <div className="error-message">{error}</div>}
-
-      {/* transfer path – user guesses from these clubs */}
-      <TransferLogoRow clubs={clubs} />
-
-      {/* guess history – correct guess shows small avatar */}
-      <GuessList guesses={guesses} />
-
-      <PlayerSearchInput
-        inputValue={inputValue}
-        setInputValue={setInputValue}
-        onSelect={handleGuess}
-        placeholder="Name of player..."
-        disabled={isLoading || gameWon}
-        showSuggestions={true}
-        showClearButton={false}
-      />
-    </div>
-  )
-}
-
-export default TransferPage
