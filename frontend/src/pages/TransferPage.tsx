@@ -45,33 +45,25 @@ const TransferPage: React.FC = () => {
         return
       }
 
-      if (!player) {
+      if (player) {
+        try {
+          const history: TransferHistoryResponse = await apiService.getTransferHistory(player.id)
+          const clubPath = buildClubPath(history.transfers)
+          setClubs(clubPath)
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : "Unknown error"
+          setError(`Failed to load transfer data: ${msg}`)
+          setClubs([])
+        }
+      } else {
         setError("Failed to load player data.")
-        setIsLoading(false)
-        return
       }
-
-      try {
-        const history: TransferHistoryResponse = await apiService.getTransferHistory(player.id)
-        const clubPath = buildClubPath(history.transfers)
-        setClubs(clubPath)
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "Unknown error"
-        setError(`Failed to load transfer data: ${msg}`)
-        setClubs([])
-      }
-
-      if (clubs.length === 0) {
-        setError("Failed to load clubs data.")
-      }
-
-      console.log(clubs.length)
 
       setIsLoading(false)
     }
 
     loadChallenge()
-  })
+  }, [])
 
   return (
     <div className="transfer-page">
@@ -79,11 +71,7 @@ const TransferPage: React.FC = () => {
       <NavCircles />
 
       <div>
-        <p>{"isLoading: " + isLoading}</p>
-        <p>{"error: " + error}</p>
-        <p>{"correctPlayer: " + (correctPlayer ? correctPlayer.name : "null")}</p>
-        <p>{"clubs: " + clubs.map(c => c.name).join(", ")}</p>
-        <p>{"club length: " + clubs.length}</p>
+        <p>{clubs.length + " clubs: " + clubs.map(c => c.name).join(", ")}</p>
       </div>
 
       <div className="transfer-body">
