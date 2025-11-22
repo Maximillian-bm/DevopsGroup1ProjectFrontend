@@ -102,7 +102,7 @@ const FootdleComp: React.FC<FootdleCompProps> = ({ guess }) => {
           const backgroundStyle = hasLogo
             ? {
                 backgroundImage: `linear-gradient(135deg, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.42)), url(${stat.logo})`,
-                backgroundSize: 'cover, 40%',
+                backgroundSize: 'cover, 75%',
                 backgroundPosition: 'center, center',
                 backgroundRepeat: 'no-repeat, no-repeat'
               }
