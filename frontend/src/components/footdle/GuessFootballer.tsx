@@ -65,7 +65,7 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
 
       <div className="guess-list">
         {guesses.length === 0 ? (
-          <span className="no-guesses">No guesses yet!</span>
+          <span className="no-guesses">No guesses yet</span>
         ) : (
           guesses.map((guess, i) => (
             <FootdleComp key={i} player={guess} correctPlayer={correctPlayer} />

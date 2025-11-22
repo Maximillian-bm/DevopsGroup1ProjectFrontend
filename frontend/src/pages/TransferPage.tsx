@@ -29,7 +29,7 @@ interface TransferPageProps {
 
 const TransferPage: React.FC<TransferPageProps> = ({ correctPlayer: propCorrectPlayer }) => {
   const [correctPlayer, setCorrectPlayer] = useState<Player | null>(propCorrectPlayer || null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(!propCorrectPlayer)
   const [error, setError] = useState<string | null>(null)
 
   const [clubs, setClubs] = useState<TransferClub[]>([])
@@ -69,6 +69,10 @@ const TransferPage: React.FC<TransferPageProps> = ({ correctPlayer: propCorrectP
         setClubs([])
       }
 
+      if ((clubs.length === 0)) {
+        setError("Failed to load clubs data.")
+      }
+
       setIsLoading(false)
     }
 
@@ -79,6 +83,14 @@ const TransferPage: React.FC<TransferPageProps> = ({ correctPlayer: propCorrectP
     <div className="transfer-page">
       <PageTitle text="Transfer Guessing Game" />
       <NavCircles />
+
+      <div>
+        <p>{"isLoading: " + isLoading}</p>
+        <p>{"error: " + error}</p>
+        <p>{"correctPlayer: " + (correctPlayer ? correctPlayer.name : "null")}</p>
+        <p>{"clubs: " + clubs.map(c => c.name).join(", ")}</p>
+        <p>{"club length: " + clubs.length}</p>
+      </div>
 
       <div className="transfer-body">
         {isLoading && <div className="loading-message">Loading transfer...</div>}
