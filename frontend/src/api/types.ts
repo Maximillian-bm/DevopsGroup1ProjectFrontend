@@ -318,3 +318,66 @@ export function convertSimplePlayerToPlayer(simplePlayer: SimplePlayer, id: numb
     latestTransfer: null
   };
 }
+
+// ==================== Footdle Game Types ====================
+
+/**
+ * Comparison result for Footdle game
+ */
+export type ComparisonResult = "Match" | "Higher" | "Lower" | "NoMatch";
+
+/**
+ * Player comparison details for Footdle
+ */
+export interface FootdlePlayerComparison {
+  nation: ComparisonResult;
+  position: ComparisonResult;
+  club: ComparisonResult;
+  league: ComparisonResult;
+  transfer: ComparisonResult;
+  age: ComparisonResult;
+  height: ComparisonResult;
+  guessedNation: string;
+  guessedPosition: string;
+  guessedClub: string;
+  guessedClubLogo?: string | null; // URL to club logo image (optional)
+  guessedLeague: string;
+  guessedLeagueLogo?: string | null; // URL to league logo image (optional)
+  guessedTransferPrice: string;
+  guessedAge: number | null;
+  guessedHeight: number | null;
+}
+
+/**
+ * Response from Footdle guess endpoint
+ */
+export interface FootdleComparisonResponse {
+  isCorrect: boolean;
+  correctPlayerId: number | null;
+  comparison: FootdlePlayerComparison;
+}
+
+/**
+ * Daily player info for Footdle (admin/debug)
+ */
+export interface FootdleDailyPlayerInfo {
+  playerId: number;
+  playerName: string;
+  date: string;
+}
+
+/**
+ * Request body for Footdle guess
+ */
+export interface FootdleGuessRequest {
+  playerId: number;
+}
+
+/**
+ * Reset time information for Footdle
+ */
+export interface FootdleResetTimeInfo {
+  nextResetTime: string;
+  millisecondsUntilReset: number;
+  resetHourUtc: number;
+}

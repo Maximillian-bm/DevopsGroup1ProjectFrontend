@@ -1,98 +1,123 @@
-import React from "react";
-import type { Player } from "../../api/types";
+import React, { type CSSProperties } from "react";
+import type {
+  ComparisonResult,
+  FootdleComparisonResponse,
+  FootdlePlayerComparison
+} from "../../api/types";
 import "../../styles/footdle/FootdlePlayerStyle.css";
 
-type ComparisonResult = "correct" | "wrong" | "close";
+type FootdleGuess = {
+  playerId: number;
+  playerName: string;
+  comparison: FootdleComparisonResponse;
+};
 
-interface PlayerProps {
-  player: Player;
-  correctPlayer?: Player;
+interface FootdleCompProps {
+  guess: FootdleGuess;
 }
 
 interface StatInfo {
   label: string;
   value: string;
-  comparison?: ComparisonResult;
+  comparison: ComparisonResult;
+  arrow?: string;
+  logo?: string | null;
 }
 
-const FootdleComp: React.FC<PlayerProps> = ({ player, correctPlayer }) => {
-  const getComparisonClass = (comparison?: ComparisonResult): string => {
-    if (!comparison) return "";
-    return `stat-${comparison}`;
-  };
+type StatStyle = CSSProperties & { "--stat-logo"?: string };
 
-  const compareValues = (guessValue: string | number, correctValue: string | number): ComparisonResult => {
-    if (guessValue === correctValue) return "correct";
+const FootdleComp: React.FC<FootdleCompProps> = ({ guess }) => {
+  const { playerName, comparison } = guess;
+  const comp: FootdlePlayerComparison = comparison.comparison;
 
-    // For age, check if within 2 years
-    if (typeof guessValue === "number" && typeof correctValue === "number") {
-      return Math.abs(guessValue - correctValue) <= 2 ? "close" : "wrong";
+  const getComparisonClass = (compResult: ComparisonResult): string => {
+    switch (compResult) {
+      case "Match":
+        return "stat-correct";
+      case "Higher":
+      case "Lower":
+      case "NoMatch":
+        return "stat-wrong";
+      default:
+        return "";
     }
-
-    return "wrong";
   };
 
-  const stats: StatInfo[] = correctPlayer ? [
+  const getArrow = (compResult: ComparisonResult): string => {
+    if (compResult === "Higher") return "↑";
+    if (compResult === "Lower") return "↓";
+    return "";
+  };
+
+  const stats: StatInfo[] = [
     {
       label: "Nation",
-      value: player.nationality,
-      comparison: compareValues(player.nationality, correctPlayer.nationality)
+      value: comp.guessedNation,
+      comparison: comp.nation
     },
     {
       label: "Position",
-      value: player.position,
-      comparison: compareValues(player.position, correctPlayer.position)
+      value: comp.guessedPosition,
+      comparison: comp.position
     },
     {
       label: "Club",
-      value: player.club.clubName,
-      comparison: compareValues(player.club.clubName, correctPlayer.club.clubName)
+      value: comp.guessedClub,
+      comparison: comp.club,
+      logo: comp.guessedClubLogo
     },
     {
       label: "League",
-      value: player.league.leagueName,
-      comparison: compareValues(player.league.leagueName, correctPlayer.league.leagueName)
+      value: comp.guessedLeague,
+      comparison: comp.league,
+      logo: comp.guessedLeagueLogo
     },
     {
       label: "Transfer",
-      value: player.latestTransfer?.fee || "N/A",
-      comparison: compareValues(player.latestTransfer?.fee || "N/A", correctPlayer.latestTransfer?.fee || "N/A")
+      value: comp.guessedTransferPrice || "Free",
+      comparison: comp.transfer,
+      arrow: getArrow(comp.transfer)
     },
     {
       label: "Age",
-      value: player.age.toString(),
-      comparison: compareValues(player.age, correctPlayer.age)
+      value: comp.guessedAge?.toString() || "N/A",
+      comparison: comp.age,
+      arrow: getArrow(comp.age)
     },
     {
       label: "Height",
-      value: player.height,
-      comparison: compareValues(player.height, correctPlayer.height)
+      value: comp.guessedHeight ? `${comp.guessedHeight}cm` : "N/A",
+      comparison: comp.height,
+      arrow: getArrow(comp.height)
     }
-  ] : [
-    { label: "Nation", value: player.nationality },
-    { label: "Position", value: player.position },
-    { label: "Club", value: player.club.clubName },
-    { label: "League", value: player.league.leagueName },
-    { label: "Transfer", value: player.latestTransfer?.fee || "N/A" },
-    { label: "Age", value: player.age.toString() },
-    { label: "Height", value: player.height }
   ];
 
   return (
     <div className="player-row">
       <div className="player-info">
-        {player.logoUrl && <img src={player.logoUrl} alt={player.name} className="player-img" />}
-        {!player.logoUrl && <div className="player-img" />}
-        <div className="player-name">{player.name}</div>
+        <div className="player-name">{playerName}</div>
       </div>
 
       <div className="player-stats">
-        {stats.map((stat) => (
-          <div className={`stat-box ${getComparisonClass(stat.comparison)}`} key={stat.label}>
-            <span className="stat-label">{stat.label}</span>
-            <span className="stat-value">{stat.value}</span>
-          </div>
-        ))}
+        {stats.map((stat) => {
+          const hasLogo = Boolean(stat.logo);
+          const backgroundStyle: StatStyle | undefined = hasLogo
+            ? { "--stat-logo": `url("${stat.logo}")` }
+            : undefined;
+
+          return (
+            <div
+              className={`stat-box ${getComparisonClass(stat.comparison)} ${hasLogo ? "stat-box--with-logo" : ""}`}
+              key={stat.label}
+              style={backgroundStyle}
+            >
+              <span className="stat-label">{stat.label}</span>
+              <span className="stat-value">
+                {stat.value} {stat.arrow && <span className="arrow">{stat.arrow}</span>}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
