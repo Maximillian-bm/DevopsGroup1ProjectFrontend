@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import "../styles/footdle/FootdlePageStyles.css"
 import "../styles/TransferPage.css"
 import "../styles/footdle/GuessFootballerStyle.css"
@@ -25,8 +25,12 @@ const TransferPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
 
   const [clubs, setClubs] = useState<TransferClub[]>([])
+  const hasLoadedRef = useRef(false)
 
   useEffect(() => {
+    if (hasLoadedRef.current) return
+    hasLoadedRef.current = true
+
     const loadChallenge = async () => {
       let player: Player | null = null
 
