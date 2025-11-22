@@ -7,6 +7,7 @@ interface PlayerSearchInputProps {
   inputValue: string
   setInputValue: (value: string) => void
   onSelect?: (suggestion: PlayerSuggestion) => void
+  excludedIds?: number[]
   placeholder?: string
   disabled?: boolean
   showSuggestions?: boolean
@@ -16,12 +17,14 @@ interface PlayerSearchInputProps {
   buttonText?: string
   onButtonClick?: () => void
   showClearButton?: boolean
+  isLoading?: boolean
 }
 
 const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   inputValue,
   setInputValue,
   onSelect,
+  excludedIds = [],
   placeholder = "Start typing a player...",
   disabled = false,
   showSuggestions = true,
@@ -31,6 +34,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   buttonText,
   onButtonClick,
   showClearButton = true,
+  isLoading = false,
 }) => {
   const [suggestions, setSuggestions] = useState<PlayerSuggestion[]>([])
   const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false)
@@ -39,6 +43,8 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   const trimmedInput = inputValue.trim()
   const needsMoreInput =
     trimmedInput.length > 0 && trimmedInput.length < minQueryLength
+
+  const excludedKey = excludedIds.join(",")
 
   useEffect(() => {
     if (!trimmedInput || !showSuggestions) {
@@ -66,7 +72,10 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
           maxSuggestions
         )
         if (!isCancelled) {
-          setSuggestions(results)
+          const filtered = results.filter(
+            (player) => !excludedIds.includes(player.id)
+          )
+          setSuggestions(filtered)
           setSuggestionError(null)
         }
       } catch (err) {
@@ -91,7 +100,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
       window.clearTimeout(debounceId)
       setIsFetchingSuggestions(false)
     }
-  }, [trimmedInput, showSuggestions, minQueryLength, maxSuggestions, debounceMs])
+  }, [trimmedInput, showSuggestions, minQueryLength, maxSuggestions, debounceMs, excludedKey])
 
   const handleSuggestionSelect = (suggestion: PlayerSuggestion) => {
     if (disabled) return
@@ -122,9 +131,9 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   }
 
   const renderSuggestionLabel = (suggestion: PlayerSuggestion) => {
-    if (suggestion.displayName) return suggestion.displayName
+    {/*if (suggestion.displayName) return suggestion.displayName
     if (suggestion.fullName && suggestion.fullName.trim().length > 0)
-      return suggestion.fullName
+      return suggestion.fullName*/}
     return suggestion.name
   }
 
@@ -166,7 +175,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
                           {suggestion.fullName &&
                             suggestion.fullName !== suggestion.name && (
                               <span className="suggestion-subtext">
-                                {suggestion.name}
+                                {suggestion.fullName}
                               </span>
                             )}
                         </div>
@@ -193,7 +202,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
           </div>
         )}
 
-      <div className="guess-input-box">
+      <div className={`guess-input-box ${isLoading ? "loading" : ""}`}>
         <input
           type="text"
           placeholder={placeholder}
@@ -202,7 +211,8 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
           onKeyDown={handleKeyDown}
           disabled={disabled}
         />
-        {showClearButton && (
+        {isLoading && <span className="loading-indicator">Loading...</span>}
+        {showClearButton && !isLoading && (
           <button type="button" onClick={clearSearch} disabled={disabled}>
             ✖
           </button>
