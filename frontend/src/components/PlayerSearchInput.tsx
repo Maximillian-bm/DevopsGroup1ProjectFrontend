@@ -124,9 +124,9 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   }
 
   const renderSuggestionLabel = (suggestion: PlayerSuggestion) => {
-    if (suggestion.displayName) return suggestion.displayName
+    {/*if (suggestion.displayName) return suggestion.displayName
     if (suggestion.fullName && suggestion.fullName.trim().length > 0)
-      return suggestion.fullName
+      return suggestion.fullName*/}
     return suggestion.name
   }
 
@@ -168,7 +168,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
                           {suggestion.fullName &&
                             suggestion.fullName !== suggestion.name && (
                               <span className="suggestion-subtext">
-                                {suggestion.name}
+                                {suggestion.fullName}
                               </span>
                             )}
                         </div>
