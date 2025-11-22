@@ -341,7 +341,7 @@ export interface FootdlePlayerComparison {
   guessedPosition: string;
   guessedClub: string;
   guessedLeague: string;
-  guessedTransferCount: number | null;
+  guessedTransferPrice: string;
   guessedAge: number | null;
   guessedHeight: number | null;
 }

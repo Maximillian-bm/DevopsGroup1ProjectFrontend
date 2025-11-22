@@ -20,7 +20,7 @@ interface GuessResult {
       guessedPosition: string;
       guessedClub: string;
       guessedLeague: string;
-      guessedTransferCount: number | null;
+      guessedTransferPrice: string;
       guessedAge: number | null;
       guessedHeight: number | null;
     };
@@ -48,7 +48,6 @@ const FootdleComp: React.FC<FootdleCompProps> = ({ guess }) => {
         return "stat-correct";
       case "Higher":
       case "Lower":
-        return "stat-close";
       case "NoMatch":
         return "stat-wrong";
       default:
@@ -85,7 +84,7 @@ const FootdleComp: React.FC<FootdleCompProps> = ({ guess }) => {
     },
     {
       label: "Transfer",
-      value: comp.guessedTransferCount?.toString() || "N/A",
+      value: comp.guessedTransferPrice || "Free",
       comparison: comp.transfer,
       arrow: getArrow(comp.transfer)
     },
