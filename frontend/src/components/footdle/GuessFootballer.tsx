@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import type { PlayerSuggestion, FootdleComparisonResponse } from "../../api/types";
 import "../../styles/footdle/GuessFootballerStyle.css";
 import FootdleComp from "./FootdleComp.tsx";
@@ -18,6 +18,7 @@ const GuessFootballer: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [gameWon, setGameWon] = useState(false);
   const [correctPlayerName, setCorrectPlayerName] = useState<string | null>(null);
+  const excludedIds = useMemo(() => guesses.map((g) => g.playerId), [guesses]);
 
   const handleSuggestionSelect = async (suggestion: PlayerSuggestion) => {
     if (isLoading || gameWon) return;
@@ -80,6 +81,7 @@ const GuessFootballer: React.FC = () => {
         inputValue={inputValue}
         setInputValue={setInputValue}
         onSelect={handleSuggestionSelect}
+        excludedIds={excludedIds}
         placeholder="Name of player..."
         disabled={isLoading || gameWon}
         showSuggestions={true}

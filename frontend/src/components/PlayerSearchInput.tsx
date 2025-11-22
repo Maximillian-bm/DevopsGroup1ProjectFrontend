@@ -7,6 +7,7 @@ interface PlayerSearchInputProps {
   inputValue: string
   setInputValue: (value: string) => void
   onSelect?: (suggestion: PlayerSuggestion) => void
+  excludedIds?: number[]
   placeholder?: string
   disabled?: boolean
   showSuggestions?: boolean
@@ -23,6 +24,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   inputValue,
   setInputValue,
   onSelect,
+  excludedIds = [],
   placeholder = "Start typing a player...",
   disabled = false,
   showSuggestions = true,
@@ -41,6 +43,8 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   const trimmedInput = inputValue.trim()
   const needsMoreInput =
     trimmedInput.length > 0 && trimmedInput.length < minQueryLength
+
+  const excludedKey = excludedIds.join(",")
 
   useEffect(() => {
     if (!trimmedInput || !showSuggestions) {
@@ -68,7 +72,10 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
           maxSuggestions
         )
         if (!isCancelled) {
-          setSuggestions(results)
+          const filtered = results.filter(
+            (player) => !excludedIds.includes(player.id)
+          )
+          setSuggestions(filtered)
           setSuggestionError(null)
         }
       } catch (err) {
@@ -93,7 +100,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
       window.clearTimeout(debounceId)
       setIsFetchingSuggestions(false)
     }
-  }, [trimmedInput, showSuggestions, minQueryLength, maxSuggestions, debounceMs])
+  }, [trimmedInput, showSuggestions, minQueryLength, maxSuggestions, debounceMs, excludedKey])
 
   const handleSuggestionSelect = (suggestion: PlayerSuggestion) => {
     if (disabled) return
