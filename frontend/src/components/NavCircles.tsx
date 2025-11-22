@@ -11,6 +11,7 @@ const NavCircles: React.FC = () => {
     { label: "Foodle", route: "/foodle" },
     { label: "Guess the Image", route: "/imgGuess" },
     { label: "Transfer History", route: "/transfer" },
+    { label: "Higher or Lower", route: "/higherLower" },
   ];
 
   return (
