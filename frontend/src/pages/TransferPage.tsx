@@ -70,10 +70,6 @@ const TransferPage: React.FC = () => {
       <PageTitle text="Transfer Guessing Game" />
       <NavCircles />
 
-      <div>
-        <p>{clubs.length + " clubs: " + clubs.map(c => c.name).join(", ")}</p>
-      </div>
-
       <div className="transfer-body">
         {isLoading && <div className="loading-message">Loading transfer...</div>}
         {error && <div className="error-message">{error}</div>}
