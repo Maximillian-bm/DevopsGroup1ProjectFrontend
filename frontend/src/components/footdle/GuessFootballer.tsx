@@ -70,7 +70,7 @@ const GuessFootballer: React.FC = () => {
         {guesses.length === 0 ? (
           <span className="no-guesses">No guesses yet</span>
         ) : (
-          guesses.map((guess, i) => (
+          guesses.reverse().map((guess, i) => (
             <FootdleComp key={i} guess={guess} />
           ))
         )}
@@ -83,6 +83,7 @@ const GuessFootballer: React.FC = () => {
         placeholder="Name of player..."
         disabled={isLoading || gameWon}
         showSuggestions={true}
+        isLoading={isLoading}
       />
 
       {error && <div className="error-message">{error}</div>}

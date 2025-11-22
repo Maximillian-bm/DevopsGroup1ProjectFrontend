@@ -16,6 +16,7 @@ interface PlayerSearchInputProps {
   buttonText?: string
   onButtonClick?: () => void
   showClearButton?: boolean
+  isLoading?: boolean
 }
 
 const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
@@ -31,6 +32,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   buttonText,
   onButtonClick,
   showClearButton = true,
+  isLoading = false,
 }) => {
   const [suggestions, setSuggestions] = useState<PlayerSuggestion[]>([])
   const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false)
@@ -193,7 +195,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
           </div>
         )}
 
-      <div className="guess-input-box">
+      <div className={`guess-input-box ${isLoading ? "loading" : ""}`}>
         <input
           type="text"
           placeholder={placeholder}
@@ -202,7 +204,8 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
           onKeyDown={handleKeyDown}
           disabled={disabled}
         />
-        {showClearButton && (
+        {isLoading && <span className="loading-indicator">Loading...</span>}
+        {showClearButton && !isLoading && (
           <button type="button" onClick={clearSearch} disabled={disabled}>
             ✖
           </button>

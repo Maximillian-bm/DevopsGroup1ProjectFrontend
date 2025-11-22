@@ -370,3 +370,12 @@ export interface FootdleDailyPlayerInfo {
 export interface FootdleGuessRequest {
   playerId: number;
 }
+
+/**
+ * Reset time information for Footdle
+ */
+export interface FootdleResetTimeInfo {
+  nextResetTime: string;
+  millisecondsUntilReset: number;
+  resetHourUtc: number;
+}

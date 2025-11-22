@@ -5,7 +5,8 @@ import type {
 	TransferHistoryResponse,
 	FootdleComparisonResponse,
 	FootdleDailyPlayerInfo,
-	FootdleGuessRequest
+	FootdleGuessRequest,
+	FootdleResetTimeInfo
 } from './types';
 
 class ApiService {
@@ -119,6 +120,14 @@ class ApiService {
 	 */
 	async getDailyFootdlePlayer(): Promise<FootdleDailyPlayerInfo> {
 		return this.get<FootdleDailyPlayerInfo>('/footdle/daily-player');
+	}
+
+	/**
+	 * Get information about when the daily player will reset
+	 * @returns Reset time information
+	 */
+	async getFootdleResetTime(): Promise<FootdleResetTimeInfo> {
+		return this.get<FootdleResetTimeInfo>('/footdle/reset-time');
 	}
 }
 
