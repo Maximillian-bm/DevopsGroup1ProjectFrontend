@@ -1,34 +1,19 @@
 import React from "react";
-import type { ComparisonResult } from "../../api/types";
+import type {
+  ComparisonResult,
+  FootdleComparisonResponse,
+  FootdlePlayerComparison
+} from "../../api/types";
 import "../../styles/footdle/FootdlePlayerStyle.css";
 
-interface GuessResult {
+type FootdleGuess = {
   playerId: number;
   playerName: string;
-  comparison: {
-    isCorrect: boolean;
-    correctPlayerId: number | null;
-    comparison: {
-      nation: ComparisonResult;
-      position: ComparisonResult;
-      club: ComparisonResult;
-      league: ComparisonResult;
-      transfer: ComparisonResult;
-      age: ComparisonResult;
-      height: ComparisonResult;
-      guessedNation: string;
-      guessedPosition: string;
-      guessedClub: string;
-      guessedLeague: string;
-      guessedTransferPrice: string;
-      guessedAge: number | null;
-      guessedHeight: number | null;
-    };
-  };
-}
+  comparison: FootdleComparisonResponse;
+};
 
 interface FootdleCompProps {
-  guess: GuessResult;
+  guess: FootdleGuess;
 }
 
 interface StatInfo {
@@ -36,11 +21,12 @@ interface StatInfo {
   value: string;
   comparison: ComparisonResult;
   arrow?: string;
+  logo?: string | null;
 }
 
 const FootdleComp: React.FC<FootdleCompProps> = ({ guess }) => {
   const { playerName, comparison } = guess;
-  const comp = comparison.comparison;
+  const comp: FootdlePlayerComparison = comparison.comparison;
 
   const getComparisonClass = (compResult: ComparisonResult): string => {
     switch (compResult) {
@@ -75,12 +61,14 @@ const FootdleComp: React.FC<FootdleCompProps> = ({ guess }) => {
     {
       label: "Club",
       value: comp.guessedClub,
-      comparison: comp.club
+      comparison: comp.club,
+      logo: comp.guessedClubLogo
     },
     {
       label: "League",
       value: comp.guessedLeague,
-      comparison: comp.league
+      comparison: comp.league,
+      logo: comp.guessedLeagueLogo
     },
     {
       label: "Transfer",
@@ -109,14 +97,30 @@ const FootdleComp: React.FC<FootdleCompProps> = ({ guess }) => {
       </div>
 
       <div className="player-stats">
-        {stats.map((stat) => (
-          <div className={`stat-box ${getComparisonClass(stat.comparison)}`} key={stat.label}>
-            <span className="stat-label">{stat.label}</span>
-            <span className="stat-value">
-              {stat.value} {stat.arrow && <span className="arrow">{stat.arrow}</span>}
-            </span>
-          </div>
-        ))}
+        {stats.map((stat) => {
+          const hasLogo = Boolean(stat.logo);
+          const backgroundStyle = hasLogo
+            ? {
+                backgroundImage: `linear-gradient(135deg, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.42)), url(${stat.logo})`,
+                backgroundSize: 'cover, 40%',
+                backgroundPosition: 'center, center',
+                backgroundRepeat: 'no-repeat, no-repeat'
+              }
+            : undefined;
+
+          return (
+            <div
+              className={`stat-box ${getComparisonClass(stat.comparison)} ${hasLogo ? "stat-box--with-logo" : ""}`}
+              key={stat.label}
+              style={backgroundStyle}
+            >
+              <span className="stat-label">{stat.label}</span>
+              <span className="stat-value">
+                {stat.value} {stat.arrow && <span className="arrow">{stat.arrow}</span>}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

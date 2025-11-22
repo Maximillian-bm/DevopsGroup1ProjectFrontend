@@ -340,7 +340,9 @@ export interface FootdlePlayerComparison {
   guessedNation: string;
   guessedPosition: string;
   guessedClub: string;
+  guessedClubLogo?: string | null; // URL to club logo image (optional)
   guessedLeague: string;
+  guessedLeagueLogo?: string | null; // URL to league logo image (optional)
   guessedTransferPrice: string;
   guessedAge: number | null;
   guessedHeight: number | null;
