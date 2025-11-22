@@ -1,4 +1,13 @@
-import type {Player, LeagueInfo, PlayerSuggestion, TransferHistoryResponse} from './types';
+import type {
+	Player,
+	LeagueInfo,
+	PlayerSuggestion,
+	TransferHistoryResponse,
+	FootdleComparisonResponse,
+	FootdleDailyPlayerInfo,
+	FootdleGuessRequest,
+	FootdleResetTimeInfo
+} from './types';
 
 class ApiService {
 	baseUrl: string;
@@ -45,6 +54,13 @@ class ApiService {
 		return this.makeRequest<T>(endpoint, {method: 'GET'});
 	}
 
+	async post<T = unknown>(endpoint: string, data: unknown): Promise<T> {
+		return this.makeRequest<T>(endpoint, {
+			method: 'POST',
+			body: JSON.stringify(data)
+		});
+	}
+
 	async getPlayerStats(playerId: number): Promise<Player> {
 		return this.get<Player>(`/players/${playerId}`);
 	}
@@ -84,6 +100,34 @@ class ApiService {
 		});
 
 		return this.get<PlayerSuggestion[]>(`/players/search/suggestions?${params.toString()}`);
+	}
+
+	// ==================== Footdle Game Endpoints ====================
+
+	/**
+	 * Submit a guess for today's Footdle game
+	 * @param playerId The ID of the player being guessed
+	 * @returns Comparison result between guessed player and correct player
+	 */
+	async submitFootdleGuess(playerId: number): Promise<FootdleComparisonResponse> {
+		const request: FootdleGuessRequest = { playerId };
+		return this.post<FootdleComparisonResponse>('/footdle/guess', request);
+	}
+
+	/**
+	 * Get info about today's daily player (for admin/debugging)
+	 * @returns Information about today's Footdle player
+	 */
+	async getDailyFootdlePlayer(): Promise<FootdleDailyPlayerInfo> {
+		return this.get<FootdleDailyPlayerInfo>('/footdle/daily-player');
+	}
+
+	/**
+	 * Get information about when the daily player will reset
+	 * @returns Reset time information
+	 */
+	async getFootdleResetTime(): Promise<FootdleResetTimeInfo> {
+		return this.get<FootdleResetTimeInfo>('/footdle/reset-time');
 	}
 }
 
