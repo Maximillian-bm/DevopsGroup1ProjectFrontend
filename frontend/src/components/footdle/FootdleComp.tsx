@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type CSSProperties } from "react";
 import type {
   ComparisonResult,
   FootdleComparisonResponse,
@@ -23,6 +23,8 @@ interface StatInfo {
   arrow?: string;
   logo?: string | null;
 }
+
+type StatStyle = CSSProperties & { "--stat-logo"?: string };
 
 const FootdleComp: React.FC<FootdleCompProps> = ({ guess }) => {
   const { playerName, comparison } = guess;
@@ -99,13 +101,8 @@ const FootdleComp: React.FC<FootdleCompProps> = ({ guess }) => {
       <div className="player-stats">
         {stats.map((stat) => {
           const hasLogo = Boolean(stat.logo);
-          const backgroundStyle = hasLogo
-            ? {
-                backgroundImage: `linear-gradient(135deg, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.42)), url(${stat.logo})`,
-                backgroundSize: 'cover, 75%',
-                backgroundPosition: 'center, center',
-                backgroundRepeat: 'no-repeat, no-repeat'
-              }
+          const backgroundStyle: StatStyle | undefined = hasLogo
+            ? { "--stat-logo": `url("${stat.logo}")` }
             : undefined;
 
           return (
