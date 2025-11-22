@@ -11,13 +11,11 @@ import apiService from "../../api/api"
 interface GuessTransferProps {
   correctPlayer: Player
   clubs: TransferClub[]
-  useMockData: boolean
 }
 
 const GuessTransfer: React.FC<GuessTransferProps> = ({
   correctPlayer,
-  clubs,
-  useMockData = false
+  clubs
 }) => {
   const [guesses, setGuesses] = useState<Guess[]>([])
   const [inputValue, setInputValue] = useState("")
@@ -82,7 +80,6 @@ const GuessTransfer: React.FC<GuessTransferProps> = ({
         onSelect={handleGuess}
         placeholder="Name of player..."
         disabled={isLoading || gameWon}
-        useMockData={useMockData}
         showSuggestions={true}
       />
 

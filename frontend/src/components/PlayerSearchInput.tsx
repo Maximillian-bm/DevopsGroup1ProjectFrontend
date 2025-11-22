@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react"
 import type { PlayerSuggestion } from "../api/types"
 import "../styles/footdle/GuessFootballerStyle.css"
-import { searchMockPlayersByName } from "../api/mockData"
 import apiService from "../api/api"
 
 interface PlayerSearchInputProps {
@@ -10,7 +9,6 @@ interface PlayerSearchInputProps {
   onSelect?: (suggestion: PlayerSuggestion) => void
   placeholder?: string
   disabled?: boolean
-  useMockData?: boolean
   showSuggestions?: boolean
   minQueryLength?: number
   maxSuggestions?: number
@@ -26,7 +24,6 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   onSelect,
   placeholder = "Start typing a player...",
   disabled = false,
-  useMockData = false,
   showSuggestions = true,
   minQueryLength = 1,
   maxSuggestions = 5,
@@ -64,33 +61,13 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
 
     const debounceId = window.setTimeout(async () => {
       try {
-        if (useMockData) {
-          const matches = searchMockPlayersByName(trimmedInput).slice(
-            0,
-            maxSuggestions
-          )
-          if (!isCancelled) {
-            setSuggestions(
-              matches.map((player) => ({
-                id: player.id,
-                name: player.name,
-                fullName: player.name,
-                logoUrl: player.logoUrl,
-                score: 1000,
-                displayName: player.name,
-              }))
-            )
-            setSuggestionError(null)
-          }
-        } else {
-          const results = await apiService.searchPlayerSuggestions(
-            trimmedInput,
-            maxSuggestions
-          )
-          if (!isCancelled) {
-            setSuggestions(results)
-            setSuggestionError(null)
-          }
+        const results = await apiService.searchPlayerSuggestions(
+          trimmedInput,
+          maxSuggestions
+        )
+        if (!isCancelled) {
+          setSuggestions(results)
+          setSuggestionError(null)
         }
       } catch (err) {
         if (!isCancelled) {
@@ -114,7 +91,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
       window.clearTimeout(debounceId)
       setIsFetchingSuggestions(false)
     }
-  }, [trimmedInput, useMockData, showSuggestions, minQueryLength, maxSuggestions, debounceMs])
+  }, [trimmedInput, showSuggestions, minQueryLength, maxSuggestions, debounceMs])
 
   const handleSuggestionSelect = (suggestion: PlayerSuggestion) => {
     if (disabled) return

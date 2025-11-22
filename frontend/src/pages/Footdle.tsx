@@ -6,26 +6,15 @@ import NavCircles from "../components/NavCircles";
 import PageTitle from "../components/PageTitle";
 import { getRandomMockPlayer } from "../api/mockData";
 
-const USE_API_FOR_ANSWER = false // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
-const USE_API_FOR_SEARCH = true // Uses real API to search for players when user makes guesses
+const USE_MOCK_DATA_FOR_ANSWER = true // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
 
-interface FootdleProps {
-  correctPlayer?: Player
-}
-
-const Footdle: React.FC<FootdleProps> = ({ correctPlayer: propCorrectPlayer }) => {
-  const [correctPlayer, setCorrectPlayer] = useState<Player | null>(propCorrectPlayer || null)
-  const [isLoading, setIsLoading] = useState(!propCorrectPlayer)
+const Footdle: React.FC = () => {
+  const [correctPlayer, setCorrectPlayer] = useState<Player | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (propCorrectPlayer) {
-      setCorrectPlayer(propCorrectPlayer)
-      setIsLoading(false)
-      return
-    }
-
-    if (!USE_API_FOR_ANSWER) {
+    if (USE_MOCK_DATA_FOR_ANSWER) {
       const player = getRandomMockPlayer()
       setCorrectPlayer(player)
       setIsLoading(false)
@@ -42,7 +31,7 @@ const Footdle: React.FC<FootdleProps> = ({ correctPlayer: propCorrectPlayer }) =
     } finally {
       setIsLoading(false)
     }
-  }, [propCorrectPlayer])
+  })
 
   return (
     <div className="footdle-page">
@@ -52,7 +41,7 @@ const Footdle: React.FC<FootdleProps> = ({ correctPlayer: propCorrectPlayer }) =
       <div className="footdle-body">
         {isLoading && <div className="loading-message">Loading game...</div>}
         {error && <div className="error-message">{error}</div>}
-        {correctPlayer && <GuessFootballer correctPlayer={correctPlayer} useMockData={!USE_API_FOR_SEARCH} />}
+        {correctPlayer && <GuessFootballer correctPlayer={correctPlayer}/>}
       </div>
     </div>
   )

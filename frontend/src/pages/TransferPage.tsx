@@ -15,52 +15,44 @@ import type {
   TransferHistoryResponse,
   TransferWithClubLogos,
 } from "../api/types"
-import {getRandomMockPlayer} from "../api/mockData.ts";
 
-// Id for the player used in this transfer guessing challenge
-const CHALLENGE_PLAYER_ID = 33481
+const USE_MOCK_DATA_FOR_ANSWER = true // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
+const MOCK_DATA_ANSWER_PLAYER_ID = 33481 // Id for the player used in this transfer guessing challenge
 
-const USE_API_FOR_ANSWER = false // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
-const USE_API_FOR_SEARCH = true // Uses real API to search for players when user makes guesses
-
-interface TransferPageProps {
-  correctPlayer?: Player
-}
-
-const TransferPage: React.FC<TransferPageProps> = ({ correctPlayer: propCorrectPlayer }) => {
-  const [correctPlayer, setCorrectPlayer] = useState<Player | null>(propCorrectPlayer || null)
-  const [isLoading, setIsLoading] = useState(!propCorrectPlayer)
+const TransferPage: React.FC = () => {
+  const [correctPlayer, setCorrectPlayer] = useState<Player | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const [clubs, setClubs] = useState<TransferClub[]>([])
 
   useEffect(() => {
-    if (propCorrectPlayer) {
-      setCorrectPlayer(propCorrectPlayer)
-      setIsLoading(false)
-      return
-    }
-
-    if (!USE_API_FOR_ANSWER) {
-      const player = getRandomMockPlayer()
-      setCorrectPlayer(player)
-      setIsLoading(false)
-      return
-    }
-
-    // Fallback: This won't work until backend has an endpoint for the correct player
     const loadChallenge = async () => {
+      let player: Player | null = null
+
       try {
-        setError("Random player API not yet implemented. Using mock data.")
-        const player: Player = await apiService.getPlayerWithClubLogo(CHALLENGE_PLAYER_ID)
-        setCorrectPlayer(player)
+        if (USE_MOCK_DATA_FOR_ANSWER) {
+          player = await apiService.getPlayerWithClubLogo(MOCK_DATA_ANSWER_PLAYER_ID)
+          setCorrectPlayer(player)
+        } else {
+          setError("Random player API not yet implemented. Please use mock data for answer.")
+          setIsLoading(false)
+          return
+        }
       } catch (err) {
         setError(`Failed to load game: ${err instanceof Error ? err.message : 'Unknown error'}`)
+        setIsLoading(false)
+        return
+      }
+
+      if (!player) {
+        setError("Failed to load player data.")
+        setIsLoading(false)
+        return
       }
 
       try {
-        // 2) Get transfer history
-        const history: TransferHistoryResponse = await apiService.getTransferHistory(CHALLENGE_PLAYER_ID)
+        const history: TransferHistoryResponse = await apiService.getTransferHistory(player.id)
         const clubPath = buildClubPath(history.transfers)
         setClubs(clubPath)
       } catch (err) {
@@ -69,15 +61,17 @@ const TransferPage: React.FC<TransferPageProps> = ({ correctPlayer: propCorrectP
         setClubs([])
       }
 
-      if ((clubs.length === 0)) {
+      if (clubs.length === 0) {
         setError("Failed to load clubs data.")
       }
+
+      console.log(clubs.length)
 
       setIsLoading(false)
     }
 
     loadChallenge()
-  }, [propCorrectPlayer])
+  })
 
   return (
     <div className="transfer-page">
@@ -95,7 +89,7 @@ const TransferPage: React.FC<TransferPageProps> = ({ correctPlayer: propCorrectP
       <div className="transfer-body">
         {isLoading && <div className="loading-message">Loading transfer...</div>}
         {error && <div className="error-message">{error}</div>}
-        {correctPlayer && clubs.length > 0 && <GuessTransfer correctPlayer={correctPlayer} useMockData={!USE_API_FOR_SEARCH} clubs={clubs} />}
+        {correctPlayer && clubs.length > 0 && <GuessTransfer correctPlayer={correctPlayer} clubs={clubs} />}
       </div>
     </div>
   )

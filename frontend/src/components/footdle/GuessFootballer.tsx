@@ -2,16 +2,14 @@ import React, { useState } from "react";
 import type { Player, PlayerSuggestion } from "../../api/types";
 import "../../styles/footdle/GuessFootballerStyle.css";
 import FootdleComp from "./FootdleComp.tsx";
-import { getMockPlayerById } from "../../api/mockData";
 import apiService from "../../api/api";
 import PlayerSearchInput from "../PlayerSearchInput";
 
 interface GuessFootballerProps {
   correctPlayer: Player;
-  useMockData?: boolean;
 }
 
-const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMockData = false }) => {
+const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer }) => {
   const [guesses, setGuesses] = useState<Player[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -25,16 +23,7 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
     setError(null);
 
     try {
-      let player: Player | undefined;
-
-      if (useMockData) {
-        player = getMockPlayerById(suggestion.id);
-        if (!player) {
-          throw new Error("Player not found in mock data");
-        }
-      } else {
-        player = await apiService.getPlayerLeagueAndClub(suggestion.id);
-      }
+      const player: Player = await apiService.getPlayerLeagueAndClub(suggestion.id);
 
       console.log(player)
 
@@ -79,7 +68,6 @@ const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer, useMoc
         onSelect={handleSuggestionSelect}
         placeholder="Name of player..."
         disabled={isLoading || gameWon}
-        useMockData={useMockData}
         showSuggestions={true}
       />
 
