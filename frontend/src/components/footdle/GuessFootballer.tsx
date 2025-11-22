@@ -1,39 +1,77 @@
 import React, { useState } from "react";
+import type { Player, PlayerSuggestion } from "../../api/types";
 import "../../styles/footdle/GuessFootballerStyle.css";
 import FootdleComp from "./FootdleComp.tsx";
+import apiService from "../../api/api";
+import PlayerSearchInput from "../PlayerSearchInput";
 
-const GuessFootballer: React.FC = () => {
-  const [guesses, setGuesses] = useState<string[]>([]);
+interface GuessFootballerProps {
+  correctPlayer: Player;
+}
+
+const GuessFootballer: React.FC<GuessFootballerProps> = ({ correctPlayer }) => {
+  const [guesses, setGuesses] = useState<Player[]>([]);
   const [inputValue, setInputValue] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [gameWon, setGameWon] = useState(false);
 
-  const handleGuess = () => {
-    if (!inputValue.trim()) return;
-    setGuesses((prev) => [...prev, inputValue.trim()]);
-    setInputValue("");
-  };
+  const handleSuggestionSelect = async (suggestion: PlayerSuggestion) => {
+    if (isLoading || gameWon) return;
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") handleGuess();
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const player: Player = await apiService.getPlayerLeagueAndClub(suggestion.id);
+
+      console.log(player)
+
+      if (guesses.some((g) => g.id === player.id)) {
+        setError("You already guessed this player!");
+        return;
+      }
+
+      setGuesses((prev) => [...prev, player]);
+
+      if (player.id === correctPlayer.id) {
+        setGameWon(true);
+      }
+    } catch (err) {
+      setError(`Failed to fetch player: ${err instanceof Error ? err.message : "Unknown error"}`);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="guess-area">
+      {gameWon && (
+        <div className="game-won-message">
+          🎉 Congratulations! You guessed {correctPlayer.name}!
+        </div>
+      )}
+
       <div className="guess-list">
-        {guesses.map((guess, i) => (
-          <FootdleComp key={i} playerName={guess}/>
-        ))}
+        {guesses.length === 0 ? (
+          <span className="no-guesses">No guesses yet</span>
+        ) : (
+          guesses.map((guess, i) => (
+            <FootdleComp key={i} player={guess} correctPlayer={correctPlayer} />
+          ))
+        )}
       </div>
 
-      <div className="guess-input-box">
-        <input
-          type="text"
-          placeholder="Write footballer..."
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-        <button onClick={handleGuess}>▶</button>
-      </div>
+      <PlayerSearchInput
+        inputValue={inputValue}
+        setInputValue={setInputValue}
+        onSelect={handleSuggestionSelect}
+        placeholder="Name of player..."
+        disabled={isLoading || gameWon}
+        showSuggestions={true}
+      />
+
+      {error && <div className="error-message">{error}</div>}
     </div>
   );
 };

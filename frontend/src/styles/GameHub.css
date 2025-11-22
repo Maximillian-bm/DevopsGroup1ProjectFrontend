@@ -117,3 +117,11 @@
     transform: rotate(360deg);
   }
 }
+
+.center-game-cards {
+  display: flex;
+  flex-direction: column; /* or row if you want them side by side */
+  justify-content: center;
+  align-items: center;
+  min-height: 40vh; /* adjust as needed */
+}

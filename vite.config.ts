@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
+  root: 'frontend',
   plugins: [react()],
   server: {
     host: true, // allow access from other devices/OS (e.g. Windows browser while Vite runs in WSL)

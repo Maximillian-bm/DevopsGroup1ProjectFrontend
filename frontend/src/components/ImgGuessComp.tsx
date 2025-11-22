@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Crille from "../assets/Crille.png";
 import "../styles/ImgGuess.css";
-import Submit from "../assets/Submit.png";
+import "../styles/footdle/GuessFootballerStyle.css";
 
 const ImgGuessComp: React.FC = () => {
   const [isBlurred, setIsBlurred] = useState(true);
@@ -42,16 +42,11 @@ const ImgGuessComp: React.FC = () => {
         />
       </div>
 
-      <div className="input-container">
-        <form className="input-section" onSubmit={handleSubmit}>
-          <input
-            type="text"
-            placeholder="Guess the Foodball Player"
-            className="guess-input"
-            style={{ outline: "none", boxShadow: "none" }}
-          />
+      <div className="guess-input-box">
+        <input type="text" placeholder="Guess the Foodball Player" />
+        <form onSubmit={handleSubmit}>
           <button className="submit-button" type="submit">
-            <img src={Submit} alt="Submit" />
+            ▶
           </button>
         </form>
       </div>

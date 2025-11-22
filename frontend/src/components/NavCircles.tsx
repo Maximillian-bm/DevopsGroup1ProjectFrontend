@@ -10,6 +10,8 @@ const NavCircles: React.FC = () => {
     { label: "Game Hub", route: "/gameHub" },
     { label: "Foodle", route: "/foodle" },
     { label: "Guess the Image", route: "/imgGuess" },
+    { label: "Transfer History", route: "/transfer" },
+    { label: "Higher or Lower", route: "/higherLower" },
   ];
 
   return (
