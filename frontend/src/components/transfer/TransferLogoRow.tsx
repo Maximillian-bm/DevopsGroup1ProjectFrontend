@@ -15,7 +15,7 @@ interface TransferLogoRowProps {
 const TransferLogoRow: React.FC<TransferLogoRowProps> = ({ clubs }) => {
   return (
     <div className="transfer-logo-row">
-      {clubs.map((club, index) => (
+      {clubs.slice(-4).map((club, index, sliced) => (
         <React.Fragment key={club.id}>
           <div className="team-logo-box">
             {club.logoUrl ? (
@@ -31,9 +31,9 @@ const TransferLogoRow: React.FC<TransferLogoRowProps> = ({ clubs }) => {
             )}
           </div>
 
-          {index < clubs.length - 1 && (
-            <span className="transfer-arrow">➜</span>
-          )}
+    {index < sliced.length - 1 && (
+      <span className="transfer-arrow">➜</span>
+    )}
         </React.Fragment>
       ))}
     </div>

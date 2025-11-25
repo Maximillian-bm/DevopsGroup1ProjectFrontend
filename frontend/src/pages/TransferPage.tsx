@@ -17,7 +17,7 @@ import type {
 } from "../api/types"
 
 const USE_MOCK_DATA_FOR_ANSWER = true // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
-const MOCK_DATA_ANSWER_PLAYER_ID = 33481 // Id for the player used in this transfer guessing challenge
+const MOCK_DATA_ANSWER_PLAYER_ID = 29778 // Id for the player used in this transfer guessing challenge
 
 const TransferPage: React.FC = () => {
   const [correctPlayer, setCorrectPlayer] = useState<Player | null>(null)
