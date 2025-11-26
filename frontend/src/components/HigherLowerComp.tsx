@@ -176,10 +176,6 @@ const HigherLowerComp: React.FC = () => {
   const previousPlayer = deck[currentIndex - 1];
   const currentPlayer = deck[currentIndex];
   const canPlayRound = Boolean(previousPlayer && currentPlayer);
-  const statusText =
-    !isLoading && !canPlayRound
-      ? "Need at least two players to play. Add more data to the API."
-      : statusMessage;
 
   const moveToNextPair = () => {
     setCurrentIndex((idx) => {
@@ -198,7 +194,6 @@ const HigherLowerComp: React.FC = () => {
     setScore(0);
     setIsGameOver(false);
     setShowCorrectOverlay(false);
-    setStatusMessage("Make a guess!");
   };
 
   const updateHighScore = (nextScore: number) => {
@@ -233,20 +228,12 @@ const HigherLowerComp: React.FC = () => {
         updateHighScore(nextScore);
         return nextScore;
       });
-      setStatusMessage(
-        `Correct! ${currentPlayer.name} is valued at ${currentPlayer.cost}M vs ${previousPlayer.cost}M.`
-      );
     } else {
       updateHighScore(score);
       setLastScore(score);
       setIsGameOver(true);
       setShowCorrectOverlay(false);
       setScore(0);
-      setStatusMessage(
-        `Wrong! ${currentPlayer.name} is ${Math.abs(difference)}M ${
-          difference > 0 ? "higher" : "lower"
-        } than ${previousPlayer.name}.`
-      );
       return;
     }
 
