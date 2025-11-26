@@ -23,8 +23,11 @@ const parseCost = (value: ApiPlayerResponse["cost"]): number | null => {
 const parseMarketValue = (value: string | null | undefined): number | null => {
   if (!value) return null;
   const cleaned = value.toLowerCase().replace(/[€,$]/g, "").trim();
-  const multiplier =
-    cleaned.endsWith("b") ? 1000 : cleaned.endsWith("k") ? 0.001 : 1;
+  const multiplier = cleaned.endsWith("b")
+    ? 1000
+    : cleaned.endsWith("k")
+    ? 0.001
+    : 1;
   const numeric = parseFloat(cleaned.replace(/[kmb]/g, "").replace(/,/g, ""));
   if (!Number.isFinite(numeric)) return null;
   return Math.round((numeric * multiplier + Number.EPSILON) * 100) / 100;
@@ -99,9 +102,7 @@ const PlayerCard: React.FC<{
           <p className="hl-card-cost">
             {hiddenCost ? "" : `${player.cost}M EUR`}
           </p>
-          {children ? (
-            <div className="hl-card-actions">{children}</div>
-          ) : null}
+          {children ? <div className="hl-card-actions">{children}</div> : null}
         </div>
       </div>
     </div>
@@ -192,7 +193,8 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
           normalized = normalizeSimplePlayers(simplePlayers);
         }
 
-        const nextPool = normalized.length >= 2 ? normalized : higherLowerPlayers;
+        const nextPool =
+          normalized.length >= 2 ? normalized : higherLowerPlayers;
 
         setPlayerPool(nextPool);
         setDeck(dealDeck(nextPool));
@@ -289,7 +291,7 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
       setShowCorrectOverlay(true);
       correctOverlayTimeoutRef.current = window.setTimeout(() => {
         setShowCorrectOverlay(false);
-      }, 1000);
+      }, 300);
       setScore((prev) => {
         const nextScore = prev + 1;
         updateHighScore(nextScore);
@@ -318,31 +320,12 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
   return (
     <div className="higher-lower-comp">
       <div className="hl-header">
-      <div className="hl-score">Score: {score}</div>
-      <div className="hl-highScore">High Score: {highScore}</div>
+        <div className="hl-score">Score: {score}</div>
+        <div className="hl-highScore">High Score: {highScore}</div>
       </div>
-      <form className="hl-api" onSubmit={handleApiSubmit}>
-        <label htmlFor="hl-api-input">API URL</label>
-        <div className="hl-api-row">
-          <input
-            id="hl-api-input"
-            type="url"
-            value={apiInput}
-            onChange={(e) => setApiInput(e.target.value)}
-            placeholder="https://example.com/players"
-          />
-          <button
-            type="submit"
-            disabled={!apiInput.trim() || isLoading}
-            title="Load players from API"
-          >
-            {isLoading ? "Loading..." : "Load"}
-          </button>
-        </div>
-      </form>
+      <form className="hl-api" onSubmit={handleApiSubmit}></form>
       <div className="hl-cards">
-        <PlayerCard player={previousPlayer}>
-        </PlayerCard>
+        <PlayerCard player={previousPlayer}></PlayerCard>
         <PlayerCard player={currentPlayer} hiddenCost>
           <button
             type="button"
@@ -360,12 +343,11 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
           </button>
         </PlayerCard>
       </div>
-      <p className="hl-status">{statusText}</p>
       {isGameOver ? (
         <div className="hl-overlay">
           <div className="hl-overlay-content">
             <h2>Game Over</h2>
-            <p>Your score: {lastScore}</p>
+            <div className="hl-yourScore">Your Score: {lastScore}</div>
             <button type="button" onClick={resetGame}>
               Try again
             </button>
