@@ -105,6 +105,8 @@ class ApiService {
 
 	async getHigherLowerPlayers(): Promise<SimplePlayer[]> {
 		return this.get<SimplePlayer[]>('/test');
+	}
+
 	// ==================== Footdle Game Endpoints ====================
 
 	/**

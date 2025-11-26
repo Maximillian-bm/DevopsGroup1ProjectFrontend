@@ -48,19 +48,23 @@ const normalizeApiPlayers = (
     })
     .filter((player): player is HigherLowerPlayer => Boolean(player));
 
-const normalizeSimplePlayers = (payload: SimplePlayer[]): HigherLowerPlayer[] =>
-  payload
-    .map((player) => {
-      const cost = parseMarketValue(player.marketValue);
-      const name = player.name?.trim();
-      if (!name || cost === null) return null;
-      return {
-        name,
-        cost,
-        img: higherLowerPlaceholderImg,
-      };
-    })
-    .filter((player): player is HigherLowerPlayer => Boolean(player));
+const normalizeSimplePlayers = (
+  payload: SimplePlayer[] | null | undefined
+): HigherLowerPlayer[] =>
+  Array.isArray(payload)
+    ? payload
+        .map((player) => {
+          const cost = parseMarketValue(player.marketValue);
+          const name = player.name?.trim();
+          if (!name || cost === null) return null;
+          return {
+            name,
+            cost,
+            img: higherLowerPlaceholderImg,
+          };
+        })
+        .filter((player): player is HigherLowerPlayer => Boolean(player))
+    : [];
 
 const shufflePlayers = (players: HigherLowerPlayer[]): HigherLowerPlayer[] => {
   const shuffled = [...players];
@@ -84,10 +88,12 @@ const PlayerCard: React.FC<{
     );
   }
 
+  const imgSrc = player.img || higherLowerPlaceholderImg;
+
   return (
     <div className="hl-card">
       <div className="hl-card-img-wrapper">
-        <img src={player.img} alt={player.name} />
+        <img src={imgSrc} alt={player.name} />
         <div className="hl-card-overlay">
           <h3>{player.name}</h3>
           <p className="hl-card-cost">
@@ -102,23 +108,36 @@ const PlayerCard: React.FC<{
   );
 };
 
-const HigherLowerComp: React.FC = () => {
-  const apiUrl = import.meta.env.VITE_HIGHER_LOWER_API;
+type HigherLowerCompProps = {
+  initialPlayers?: HigherLowerPlayer[];
+  disableShuffle?: boolean;
+};
+
+const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
+  initialPlayers,
+  disableShuffle = false,
+}) => {
+  const defaultApiUrl = import.meta.env.VITE_HIGHER_LOWER_API || "";
+
+  const dealDeck = (players: HigherLowerPlayer[]) =>
+    disableShuffle ? [...players] : shufflePlayers(players);
 
   const [playerPool, setPlayerPool] =
     useState<HigherLowerPlayer[]>(higherLowerPlayers);
   const [deck, setDeck] = useState<HigherLowerPlayer[]>(() =>
-    shufflePlayers(higherLowerPlayers)
+    dealDeck(higherLowerPlayers)
   );
+  const [apiUrl, setApiUrl] = useState(defaultApiUrl);
+  const [apiInput, setApiInput] = useState(defaultApiUrl);
   const [currentIndex, setCurrentIndex] = useState(1);
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(0);
   const [lastScore, setLastScore] = useState(0);
   const [isGameOver, setIsGameOver] = useState(false);
   const [showCorrectOverlay, setShowCorrectOverlay] = useState(false);
-  const [isLoading, setIsLoading] = useState(Boolean(apiUrl));
+  const [isLoading, setIsLoading] = useState(Boolean(defaultApiUrl));
   const [statusMessage, setStatusMessage] = useState(
-    apiUrl ? "Loading players..." : "Make a guess!"
+    defaultApiUrl ? "Loading players..." : "Make a guess!"
   );
   const correctOverlayTimeoutRef = React.useRef<number | null>(null);
 
@@ -142,6 +161,18 @@ const HigherLowerComp: React.FC = () => {
     let cancelled = false;
 
     const fetchPlayers = async () => {
+      if (initialPlayers && initialPlayers.length >= 2 && !apiUrl) {
+        setPlayerPool(initialPlayers);
+        setDeck(dealDeck(initialPlayers));
+        setCurrentIndex(1);
+        setScore(0);
+        setIsGameOver(false);
+        setShowCorrectOverlay(false);
+        setStatusMessage("Make a guess!");
+        setIsLoading(false);
+        return;
+      }
+
       try {
         setIsLoading(true);
         setStatusMessage("Loading players...");
@@ -164,7 +195,7 @@ const HigherLowerComp: React.FC = () => {
         const nextPool = normalized.length >= 2 ? normalized : higherLowerPlayers;
 
         setPlayerPool(nextPool);
-        setDeck(shufflePlayers(nextPool));
+        setDeck(dealDeck(nextPool));
         setCurrentIndex(1);
         setScore(0);
         setIsGameOver(false);
@@ -196,29 +227,40 @@ const HigherLowerComp: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [apiUrl]);
+  }, [apiUrl, initialPlayers]);
 
   const previousPlayer = deck[currentIndex - 1];
   const currentPlayer = deck[currentIndex];
   const canPlayRound = Boolean(previousPlayer && currentPlayer);
+  const statusText =
+    !isLoading && !canPlayRound
+      ? "Need at least two players to play. Add more data to the API."
+      : statusMessage;
 
   const moveToNextPair = () => {
     setCurrentIndex((idx) => {
       const nextIndex = idx + 1;
       if (nextIndex >= deck.length) {
-        setDeck(shufflePlayers(playerPool));
+        setDeck(dealDeck(playerPool));
         return 1;
       }
       return nextIndex;
     });
   };
 
+  const handleApiSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const trimmed = apiInput.trim();
+    setApiUrl(trimmed);
+  };
+
   const resetGame = () => {
-    setDeck(shufflePlayers(playerPool));
+    setDeck(dealDeck(playerPool));
     setCurrentIndex(1);
     setScore(0);
     setIsGameOver(false);
     setShowCorrectOverlay(false);
+    setStatusMessage("Make a guess!");
   };
 
   const updateHighScore = (nextScore: number) => {
@@ -247,18 +289,26 @@ const HigherLowerComp: React.FC = () => {
       setShowCorrectOverlay(true);
       correctOverlayTimeoutRef.current = window.setTimeout(() => {
         setShowCorrectOverlay(false);
-      }, 300);
+      }, 1000);
       setScore((prev) => {
         const nextScore = prev + 1;
         updateHighScore(nextScore);
         return nextScore;
       });
+      setStatusMessage(
+        `Correct! ${currentPlayer.name} is valued at ${currentPlayer.cost}M vs ${previousPlayer.cost}M.`
+      );
     } else {
       updateHighScore(score);
       setLastScore(score);
       setIsGameOver(true);
       setShowCorrectOverlay(false);
       setScore(0);
+      setStatusMessage(
+        `Wrong! ${currentPlayer.name} is ${Math.abs(difference)}M ${
+          difference > 0 ? "higher" : "lower"
+        } than ${previousPlayer.name}.`
+      );
       return;
     }
 
@@ -271,6 +321,25 @@ const HigherLowerComp: React.FC = () => {
       <div className="hl-score">Score: {score}</div>
       <div className="hl-highScore">High Score: {highScore}</div>
       </div>
+      <form className="hl-api" onSubmit={handleApiSubmit}>
+        <label htmlFor="hl-api-input">API URL</label>
+        <div className="hl-api-row">
+          <input
+            id="hl-api-input"
+            type="url"
+            value={apiInput}
+            onChange={(e) => setApiInput(e.target.value)}
+            placeholder="https://example.com/players"
+          />
+          <button
+            type="submit"
+            disabled={!apiInput.trim() || isLoading}
+            title="Load players from API"
+          >
+            {isLoading ? "Loading..." : "Load"}
+          </button>
+        </div>
+      </form>
       <div className="hl-cards">
         <PlayerCard player={previousPlayer}>
         </PlayerCard>
@@ -291,6 +360,7 @@ const HigherLowerComp: React.FC = () => {
           </button>
         </PlayerCard>
       </div>
+      <p className="hl-status">{statusText}</p>
       {isGameOver ? (
         <div className="hl-overlay">
           <div className="hl-overlay-content">
