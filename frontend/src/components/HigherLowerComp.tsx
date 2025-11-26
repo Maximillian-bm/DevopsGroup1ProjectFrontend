@@ -118,27 +118,28 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
   initialPlayers,
   disableShuffle = false,
 }) => {
-  const defaultApiUrl = import.meta.env.VITE_HIGHER_LOWER_API || "";
+  const apiUrl = import.meta.env.VITE_HIGHER_LOWER_API || "";
 
-  const dealDeck = (players: HigherLowerPlayer[]) =>
-    disableShuffle ? [...players] : shufflePlayers(players);
+  const dealDeck = React.useCallback(
+    (players: HigherLowerPlayer[]) =>
+      disableShuffle ? [...players] : shufflePlayers(players),
+    [disableShuffle]
+  );
 
   const [playerPool, setPlayerPool] =
     useState<HigherLowerPlayer[]>(higherLowerPlayers);
   const [deck, setDeck] = useState<HigherLowerPlayer[]>(() =>
     dealDeck(higherLowerPlayers)
   );
-  const [apiUrl, setApiUrl] = useState(defaultApiUrl);
-  const [apiInput, setApiInput] = useState(defaultApiUrl);
   const [currentIndex, setCurrentIndex] = useState(1);
   const [score, setScore] = useState(0);
   const [highScore, setHighScore] = useState(0);
   const [lastScore, setLastScore] = useState(0);
   const [isGameOver, setIsGameOver] = useState(false);
   const [showCorrectOverlay, setShowCorrectOverlay] = useState(false);
-  const [isLoading, setIsLoading] = useState(Boolean(defaultApiUrl));
+  const [isLoading, setIsLoading] = useState(Boolean(apiUrl));
   const [statusMessage, setStatusMessage] = useState(
-    defaultApiUrl ? "Loading players..." : "Make a guess!"
+    apiUrl ? "Loading players..." : "Make a guess!"
   );
   const correctOverlayTimeoutRef = React.useRef<number | null>(null);
 
@@ -229,7 +230,7 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [apiUrl, initialPlayers]);
+  }, [apiUrl, initialPlayers, dealDeck]);
 
   const previousPlayer = deck[currentIndex - 1];
   const currentPlayer = deck[currentIndex];
@@ -248,12 +249,6 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
       }
       return nextIndex;
     });
-  };
-
-  const handleApiSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
-    const trimmed = apiInput.trim();
-    setApiUrl(trimmed);
   };
 
   const resetGame = () => {
@@ -323,7 +318,6 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
         <div className="hl-score">Score: {score}</div>
         <div className="hl-highScore">High Score: {highScore}</div>
       </div>
-      <form className="hl-api" onSubmit={handleApiSubmit}></form>
       <div className="hl-cards">
         <PlayerCard player={previousPlayer}></PlayerCard>
         <PlayerCard player={currentPlayer} hiddenCost>
@@ -343,6 +337,7 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
           </button>
         </PlayerCard>
       </div>
+      <p className="hl-status">{statusText}</p>
       {isGameOver ? (
         <div className="hl-overlay">
           <div className="hl-overlay-content">
