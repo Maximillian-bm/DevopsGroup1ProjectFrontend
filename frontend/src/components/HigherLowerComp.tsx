@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import "../styles/HigherLower.css";
+import apiService from "../api/api";
 import {
   type HigherLowerPlayer,
   higherLowerPlaceholderImg,
   higherLowerPlayers,
 } from "../assets/higherLowerInterface/interface";
+import type { SimplePlayer } from "../api/types";
 
 type ApiPlayerResponse = {
   name?: string;
@@ -16,6 +18,16 @@ const parseCost = (value: ApiPlayerResponse["cost"]): number | null => {
   if (value === null || value === undefined) return null;
   const parsed = typeof value === "string" ? Number(value) : value;
   return Number.isFinite(parsed) ? parsed : null;
+};
+
+const parseMarketValue = (value: string | null | undefined): number | null => {
+  if (!value) return null;
+  const cleaned = value.toLowerCase().replace(/[€,$]/g, "").trim();
+  const multiplier =
+    cleaned.endsWith("b") ? 1000 : cleaned.endsWith("k") ? 0.001 : 1;
+  const numeric = parseFloat(cleaned.replace(/[kmb]/g, "").replace(/,/g, ""));
+  if (!Number.isFinite(numeric)) return null;
+  return Math.round((numeric * multiplier + Number.EPSILON) * 100) / 100;
 };
 
 const normalizeApiPlayers = (
@@ -32,6 +44,20 @@ const normalizeApiPlayers = (
         name,
         cost,
         img: player.img?.trim() || higherLowerPlaceholderImg,
+      };
+    })
+    .filter((player): player is HigherLowerPlayer => Boolean(player));
+
+const normalizeSimplePlayers = (payload: SimplePlayer[]): HigherLowerPlayer[] =>
+  payload
+    .map((player) => {
+      const cost = parseMarketValue(player.marketValue);
+      const name = player.name?.trim();
+      if (!name || cost === null) return null;
+      return {
+        name,
+        cost,
+        img: higherLowerPlaceholderImg,
       };
     })
     .filter((player): player is HigherLowerPlayer => Boolean(player));
@@ -113,12 +139,6 @@ const HigherLowerComp: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!apiUrl) {
-      setIsLoading(false);
-      setStatusMessage("Make a guess!");
-      return;
-    }
-
     let cancelled = false;
 
     const fetchPlayers = async () => {
@@ -126,17 +146,22 @@ const HigherLowerComp: React.FC = () => {
         setIsLoading(true);
         setStatusMessage("Loading players...");
 
-        const response = await fetch(apiUrl);
-        if (!response.ok) {
-          throw new Error(`Request failed (${response.status})`);
+        let normalized: HigherLowerPlayer[] = [];
+        if (apiUrl) {
+          const response = await fetch(apiUrl);
+          if (!response.ok) {
+            throw new Error(`Request failed (${response.status})`);
+          }
+          const payload = (await response.json()) as ApiPlayerResponse[];
+          if (cancelled) return;
+          normalized = normalizeApiPlayers(payload);
+        } else {
+          const simplePlayers = await apiService.getHigherLowerPlayers();
+          if (cancelled) return;
+          normalized = normalizeSimplePlayers(simplePlayers);
         }
 
-        const payload = (await response.json()) as ApiPlayerResponse[];
-        if (cancelled) return;
-
-        const normalized = normalizeApiPlayers(payload);
-        const nextPool =
-          normalized.length >= 2 ? normalized : higherLowerPlayers;
+        const nextPool = normalized.length >= 2 ? normalized : higherLowerPlayers;
 
         setPlayerPool(nextPool);
         setDeck(shufflePlayers(nextPool));

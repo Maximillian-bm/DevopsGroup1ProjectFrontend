@@ -1,4 +1,10 @@
-import type {Player, LeagueInfo, PlayerSuggestion, TransferHistoryResponse} from './types';
+import type {
+	Player,
+	LeagueInfo,
+	PlayerSuggestion,
+	TransferHistoryResponse,
+	SimplePlayer,
+} from './types';
 
 class ApiService {
 	baseUrl: string;
@@ -84,6 +90,10 @@ class ApiService {
 		});
 
 		return this.get<PlayerSuggestion[]>(`/players/search/suggestions?${params.toString()}`);
+	}
+
+	async getHigherLowerPlayers(): Promise<SimplePlayer[]> {
+		return this.get<SimplePlayer[]>('/test');
 	}
 }
 
