@@ -195,9 +195,9 @@ const HigherLowerComp: React.FC = () => {
 
   return (
     <div className="higher-lower-comp">
+      <div className="hl-score">Score: {score}</div>
       <div className="hl-cards">
         <PlayerCard player={previousPlayer}>
-          <div className="hl-score">Score: {score}</div>
         </PlayerCard>
         <PlayerCard player={currentPlayer} hiddenCost>
           <button
@@ -205,14 +205,14 @@ const HigherLowerComp: React.FC = () => {
             onClick={() => handleGuess("lower")}
             disabled={!canPlayRound || isLoading}
           >
-            Lower
+            Lower ⬇
           </button>
           <button
             type="button"
             onClick={() => handleGuess("higher")}
             disabled={!canPlayRound || isLoading}
           >
-            Higher
+            Higher ⬆
           </button>
         </PlayerCard>
         
