@@ -86,10 +86,31 @@ const HigherLowerComp: React.FC = () => {
   );
   const [currentIndex, setCurrentIndex] = useState(1);
   const [score, setScore] = useState(0);
+  const [highScore, setHighScore] = useState(0);
+  const [lastScore, setLastScore] = useState(0);
+  const [isGameOver, setIsGameOver] = useState(false);
+  const [showCorrectOverlay, setShowCorrectOverlay] = useState(false);
   const [isLoading, setIsLoading] = useState(Boolean(apiUrl));
   const [statusMessage, setStatusMessage] = useState(
     apiUrl ? "Loading players..." : "Make a guess!"
   );
+  const correctOverlayTimeoutRef = React.useRef<number | null>(null);
+
+  useEffect(() => {
+    const storedHighScore = localStorage.getItem("higherLowerHighScore");
+    const parsedHighScore = storedHighScore ? Number(storedHighScore) : 0;
+    if (Number.isFinite(parsedHighScore)) {
+      setHighScore(parsedHighScore);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (correctOverlayTimeoutRef.current) {
+        window.clearTimeout(correctOverlayTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!apiUrl) {
@@ -121,6 +142,8 @@ const HigherLowerComp: React.FC = () => {
         setDeck(shufflePlayers(nextPool));
         setCurrentIndex(1);
         setScore(0);
+        setIsGameOver(false);
+        setShowCorrectOverlay(false);
         setStatusMessage(
           normalized.length >= 2
             ? "Make a guess!"
@@ -133,6 +156,8 @@ const HigherLowerComp: React.FC = () => {
         setDeck(shufflePlayers(higherLowerPlayers));
         setCurrentIndex(1);
         setScore(0);
+        setIsGameOver(false);
+        setShowCorrectOverlay(false);
         setStatusMessage("Unable to load API data. Using demo players.");
       } finally {
         if (!cancelled) {
@@ -167,8 +192,27 @@ const HigherLowerComp: React.FC = () => {
     });
   };
 
+  const resetGame = () => {
+    setDeck(shufflePlayers(playerPool));
+    setCurrentIndex(1);
+    setScore(0);
+    setIsGameOver(false);
+    setShowCorrectOverlay(false);
+    setStatusMessage("Make a guess!");
+  };
+
+  const updateHighScore = (nextScore: number) => {
+    setHighScore((prevHighScore) => {
+      if (nextScore > prevHighScore) {
+        localStorage.setItem("higherLowerHighScore", String(nextScore));
+        return nextScore;
+      }
+      return prevHighScore;
+    });
+  };
+
   const handleGuess = (guess: "higher" | "same" | "lower") => {
-    if (!previousPlayer || !currentPlayer) return;
+    if (!previousPlayer || !currentPlayer || isGameOver) return;
 
     const difference = currentPlayer.cost - previousPlayer.cost;
     console.log({ difference, guess });
@@ -177,17 +221,33 @@ const HigherLowerComp: React.FC = () => {
       (guessedHigher && difference >= 0) || (!guessedHigher && difference <= 0);
 
     if (isCorrect) {
-      setScore((prev) => prev + 1);
+      if (correctOverlayTimeoutRef.current) {
+        window.clearTimeout(correctOverlayTimeoutRef.current);
+      }
+      setShowCorrectOverlay(true);
+      correctOverlayTimeoutRef.current = window.setTimeout(() => {
+        setShowCorrectOverlay(false);
+      }, 300);
+      setScore((prev) => {
+        const nextScore = prev + 1;
+        updateHighScore(nextScore);
+        return nextScore;
+      });
       setStatusMessage(
         `Correct! ${currentPlayer.name} is valued at ${currentPlayer.cost}M vs ${previousPlayer.cost}M.`
       );
     } else {
+      updateHighScore(score);
+      setLastScore(score);
+      setIsGameOver(true);
+      setShowCorrectOverlay(false);
       setScore(0);
       setStatusMessage(
         `Wrong! ${currentPlayer.name} is ${Math.abs(difference)}M ${
           difference > 0 ? "higher" : "lower"
         } than ${previousPlayer.name}.`
       );
+      return;
     }
 
     moveToNextPair();
@@ -195,7 +255,10 @@ const HigherLowerComp: React.FC = () => {
 
   return (
     <div className="higher-lower-comp">
+      <div className="hl-header">
       <div className="hl-score">Score: {score}</div>
+      <div className="hl-highScore">High Score: {highScore}</div>
+      </div>
       <div className="hl-cards">
         <PlayerCard player={previousPlayer}>
         </PlayerCard>
@@ -203,20 +266,35 @@ const HigherLowerComp: React.FC = () => {
           <button
             type="button"
             onClick={() => handleGuess("lower")}
-            disabled={!canPlayRound || isLoading}
+            disabled={!canPlayRound || isLoading || isGameOver}
           >
             Lower ⬇
           </button>
           <button
             type="button"
             onClick={() => handleGuess("higher")}
-            disabled={!canPlayRound || isLoading}
+            disabled={!canPlayRound || isLoading || isGameOver}
           >
             Higher ⬆
           </button>
         </PlayerCard>
-        
       </div>
+      {isGameOver ? (
+        <div className="hl-overlay">
+          <div className="hl-overlay-content">
+            <h2>Game Over</h2>
+            <p>Your score: {lastScore}</p>
+            <button type="button" onClick={resetGame}>
+              Try again
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {showCorrectOverlay && !isGameOver ? (
+        <div className="hl-overlay hl-overlay-success" aria-live="polite">
+          <div className="hl-overlay-badge">Correct!</div>
+        </div>
+      ) : null}
     </div>
   );
 };
