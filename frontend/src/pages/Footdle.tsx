@@ -1,64 +1,74 @@
-import React, { useState, useEffect } from "react";
-import type { Player } from "../api/types";
+import React, { useEffect, useState } from "react";
 import GuessFootballer from "../components/footdle/GuessFootballer";
 import "../styles/footdle/FootdlePageStyles.css";
 import NavCircles from "../components/NavCircles";
 import PageTitle from "../components/PageTitle";
-import { getRandomMockPlayer } from "../api/mockData";
+import apiService from "../api/api";
 
-const USE_MOCK_DATA_FOR_ANSWER = true // Uses mock data to select the correct player (recommended until you have a "random player" API endpoint)
-const USE_REAL_API_FOR_SEARCH = true // Uses real API to search for players when user makes guesses
-
-interface FootdleProps {
-  correctPlayer?: Player
-}
-
-const Footdle: React.FC<FootdleProps> = ({ correctPlayer: propCorrectPlayer }) => {
-  const [correctPlayer, setCorrectPlayer] = useState<Player | null>(propCorrectPlayer || null)
-  const [isLoading, setIsLoading] = useState(!propCorrectPlayer)
-  const [error, setError] = useState<string | null>(null)
+const Footdle: React.FC = () => {
+  const [timeUntilReset, setTimeUntilReset] = useState<string>("");
 
   useEffect(() => {
-    if (propCorrectPlayer) {
-      setCorrectPlayer(propCorrectPlayer)
-      setIsLoading(false)
-      return
-    }
+    let intervalId: number | undefined;
 
-    if (USE_MOCK_DATA_FOR_ANSWER) {
-      const player = getRandomMockPlayer()
-      setCorrectPlayer(player)
-      setIsLoading(false)
-      return
-    }
-
-    // Fallback: This won't work until backend has a "get random player" endpoint
-    const fetchCorrectPlayer = async () => {
+    const fetchResetTime = async () => {
       try {
-        setError("Random player API not yet implemented. Using mock data.")
-        const player = getRandomMockPlayer()
-        setCorrectPlayer(player)
+        const resetInfo = await apiService.getFootdleResetTime();
+
+        const updateCountdown = () => {
+          const now = Date.now();
+          const resetTime = new Date(resetInfo.nextResetTime).getTime();
+          const diff = resetTime - now;
+
+          if (diff <= 0) {
+            setTimeUntilReset("Resetting...");
+            setTimeout(() => window.location.reload(), 1000);
+            return;
+          }
+
+          const hours = Math.floor(diff / (1000 * 60 * 60));
+          const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+          setTimeUntilReset(`${hours}h ${minutes}m ${seconds}s`);
+        };
+
+        updateCountdown();
+        intervalId = window.setInterval(updateCountdown, 1000);
       } catch (err) {
-        setError(`Failed to load game: ${err instanceof Error ? err.message : 'Unknown error'}`)
-      } finally {
-        setIsLoading(false)
+        console.error("Failed to fetch reset time:", err);
       }
-    }
-    fetchCorrectPlayer()
-  }, [propCorrectPlayer])
+    };
+
+    fetchResetTime();
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, []);
 
   return (
     <div className="footdle-page">
       <PageTitle text="Footdle" />
-      <NavCircles />
+      <div className="footdle-top">
+        <NavCircles />
+      </div>
+
+      {timeUntilReset && (
+        <div className="reset-timer reset-timer--page">
+          <span className="reset-timer__badge">Daily lineup</span>
+          <div className="reset-timer__content">
+            <span className="reset-timer__label">Next player in</span>
+            <span className="reset-timer__time">{timeUntilReset}</span>
+          </div>
+        </div>
+      )}
 
       <div className="footdle-body">
-        {isLoading && <div className="loading-message">Loading game...</div>}
-        {error && <div className="error-message">{error}</div>}
-        {correctPlayer && <GuessFootballer correctPlayer={correctPlayer} useMockData={!USE_REAL_API_FOR_SEARCH} />}
+        <GuessFootballer />
       </div>
     </div>
-  )
-}
+  );
+};
 
 export default Footdle;

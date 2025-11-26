@@ -6,8 +6,6 @@ const NavCircles: React.FC = () => {
   const location = useLocation();
 
   const navItems = [
-    { label: "Home", route: "/" },
-    { label: "Game Hub", route: "/gameHub" },
     { label: "Foodle", route: "/foodle" },
     { label: "Guess the Image", route: "/imgGuess" },
     { label: "Transfer History", route: "/transfer" },
