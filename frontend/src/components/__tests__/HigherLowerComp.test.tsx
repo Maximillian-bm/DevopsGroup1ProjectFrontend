@@ -35,7 +35,7 @@ describe("HigherLowerComp", () => {
 
     await waitFor(() => {
       expect(screen.getByText(/Game Over/i)).toBeInTheDocument();
-      expect(screen.getByText(/Your score: 0/)).toBeInTheDocument();
+      expect(screen.getByText(/Your Score: 0/)).toBeInTheDocument();
     });
   });
 });
