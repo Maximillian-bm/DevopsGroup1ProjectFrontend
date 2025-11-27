@@ -30,7 +30,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   showSuggestions = true,
   minQueryLength = 1,
   maxSuggestions = 5,
-  debounceMs = 300,
+  debounceMs = 1000,
   buttonText,
   onButtonClick,
   showClearButton = true,
