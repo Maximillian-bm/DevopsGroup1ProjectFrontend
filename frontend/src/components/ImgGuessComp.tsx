@@ -41,7 +41,6 @@ const ImgGuessComp: React.FC = () => {
           className="image crille-image"
         />
       </div>
-
       <div className="guess-input-box">
         <input type="text" placeholder="Guess the Foodball Player" />
         <form onSubmit={handleSubmit}>
