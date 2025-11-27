@@ -270,14 +270,13 @@ const HigherLowerComp: React.FC<HigherLowerCompProps> = ({
     });
   };
 
-  const handleGuess = (guess: "higher" | "same" | "lower") => {
-    if (!previousPlayer || !currentPlayer || isGameOver) return;
+const handleGuess = (guess: "higher" | "lower") => {
+  if (!previousPlayer || !currentPlayer || isGameOver) return;
 
-    const difference = currentPlayer.cost - previousPlayer.cost;
-    console.log({ difference, guess });
-    const guessedHigher = guess === "higher";
-    const isCorrect =
-      (guessedHigher && difference >= 0) || (!guessedHigher && difference <= 0);
+  const difference = currentPlayer.cost - previousPlayer.cost;
+  const guessedHigher = guess === "higher";
+  const isCorrect =
+    (guessedHigher && difference >= 0) || (!guessedHigher && difference <= 0);
 
     if (isCorrect) {
       if (correctOverlayTimeoutRef.current) {
