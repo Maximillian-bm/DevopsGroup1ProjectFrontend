@@ -30,7 +30,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
   showSuggestions = true,
   minQueryLength = 1,
   maxSuggestions = 5,
-  debounceMs = 300,
+  debounceMs = 1000,
   buttonText,
   onButtonClick,
   showClearButton = true,
@@ -100,7 +100,7 @@ const PlayerSearchInput: React.FC<PlayerSearchInputProps> = ({
       window.clearTimeout(debounceId)
       setIsFetchingSuggestions(false)
     }
-  }, [trimmedInput, showSuggestions, minQueryLength, maxSuggestions, debounceMs, excludedKey])
+  }, [trimmedInput, showSuggestions, minQueryLength, maxSuggestions, debounceMs, excludedKey, excludedIds])
 
   const handleSuggestionSelect = (suggestion: PlayerSuggestion) => {
     if (disabled) return

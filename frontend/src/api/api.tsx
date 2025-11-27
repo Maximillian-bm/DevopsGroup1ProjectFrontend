@@ -3,6 +3,7 @@ import type {
 	LeagueInfo,
 	PlayerSuggestion,
 	TransferHistoryResponse,
+	SimplePlayer,
 	FootdleComparisonResponse,
 	FootdleDailyPlayerInfo,
 	FootdleGuessRequest,
@@ -100,6 +101,10 @@ class ApiService {
 		});
 
 		return this.get<PlayerSuggestion[]>(`/players/search/suggestions?${params.toString()}`);
+	}
+
+	async getHigherLowerPlayers(): Promise<SimplePlayer[]> {
+		return this.get<SimplePlayer[]>('/test');
 	}
 
 	// ==================== Footdle Game Endpoints ====================

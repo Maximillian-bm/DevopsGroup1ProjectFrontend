@@ -7,7 +7,7 @@
 
 .higher-lower-comp {
   background: rgba(32, 39, 66, 0.9);
-  border-radius: min(2vw, 24px);
+  border-radius: 12px;
   padding: 20px;
   color: #f8fafc;
   font-family: "Jersey20", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
@@ -15,33 +15,34 @@
   max-width: 60vw;
   width: 100%;
   margin: 0 auto;
+  position: relative;
+  overflow: hidden;
 }
 
 .hl-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
 }
 
-.hl-header h2 {
-  font-size: min(2vw, 2rem);
-  margin: 0;
-}
-
-.hl-header p {
-  margin: 4px 0 0;
-  font-size: 1rem;
-  opacity: 0.85;
-  font-family: "Space Grotesk", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.hl-score {
+.hl-score, .hl-highScore, .hl-yourScore {
   background: linear-gradient(145deg, #1ed760, #12a150);
   padding: 10px;
-  border-radius: 999px;
+  border-radius: 12px;
   font-size: min(2vw, 1.5rem);
   font-weight: 600;
-  color: #ffffff;
+  color: #f6f6f6;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.hl-highScore {
+  background: linear-gradient(145deg, #d7d41e, #90a112);
+}
+
+.hl-yourScore {
+  background: linear-gradient(145deg, #1e90d4, #1275a1);
 }
 
 .hl-cards {
@@ -53,7 +54,7 @@
 .hl-card {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: min(2vw, 20px);
+  border-radius:16px;
   text-align: center;
   position: relative;
   max-height: 52vh;
@@ -75,7 +76,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: min(1.5vw, 16px);
+  border-radius: 12px;
 }
 
 .hl-card-img-wrapper img {
@@ -101,7 +102,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  border-radius: 20px;
+  border-radius: 12px;
   box-sizing: border-box;
 }
 
@@ -131,7 +132,7 @@
   color: #f1f5f9;
   font-size: 1rem;
   padding: 0.65rem 0.75rem;
-  border-radius: 999px;
+  border-radius: 12px;
   cursor: pointer;
   font-weight: 600;
   transition: transform 0.2s ease, background 0.2s ease;
@@ -170,7 +171,7 @@
   color: #f1f5f9;
   font-size: min(1.8vw, 1.2rem);
   padding: 1.2vh 4vw;
-  border-radius: 999px;
+  border-radius: 12px;
   cursor: pointer;
   font-weight: 600;
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -201,6 +202,73 @@
   opacity: 0.85;
   font-family: "Space Grotesk", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
+}
+
+.hl-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2;
+}
+
+.hl-overlay-success {
+  background: rgba(34, 197, 94, 0.35);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+}
+
+.hl-overlay-badge {
+  background: rgba(34, 197, 94, 0.9);
+  color: #f8fafc;
+  padding: 16px 22px;
+  border-radius: 14px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  box-shadow: 0 14px 28px rgba(34, 197, 94, 0.35);
+}
+
+.hl-overlay-content {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 24px 28px;
+  text-align: center;
+  width: min(380px, 90%);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
+}
+
+.hl-overlay-content h2 {
+  margin: 0 0 8px;
+  font-size: 1.8rem;
+}
+
+.hl-overlay-content p {
+  margin: 0 0 16px;
+  font-size: 1.2rem;
+  opacity: 0.9;
+}
+
+.hl-overlay-content button {
+  background: linear-gradient(145deg, #1ed760, #12a150);
+  color: #f8fafc;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 2rem;
+  cursor: pointer;
+  width: 100%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hl-overlay-content button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(22, 163, 74, 0.35);
 }
 
 @media (max-width: 640px) {
