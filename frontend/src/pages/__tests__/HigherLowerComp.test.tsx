@@ -1,5 +1,5 @@
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-import HigherLowerComp from "../HigherLowerComp";
+import HigherLowerComp from "../../components/HigherLowerComp";
 
 describe("HigherLowerComp", () => {
   const basePlayers = [
