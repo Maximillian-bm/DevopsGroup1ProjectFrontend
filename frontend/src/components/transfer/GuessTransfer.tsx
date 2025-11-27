@@ -34,8 +34,6 @@ const GuessTransfer: React.FC<GuessTransferProps> = ({
         suggestion.id
       )
 
-      console.log(player)
-
       if (guesses.some((g) => g.player.id === player.id)) {
         setError("You already guessed this player!")
         return

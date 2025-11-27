@@ -24,7 +24,6 @@ class ApiService {
 
 	async makeRequest<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
 		const url = `${this.baseUrl}${endpoint}`;
-		console.log(this.baseUrl)
 		const defaultOptions: RequestInit = {
 			headers: {
 				'Content-Type': 'application/json',
