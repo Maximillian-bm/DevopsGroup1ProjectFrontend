@@ -18,7 +18,7 @@ class ApiService {
 		// Use environment variable if available, otherwise default to localhost
 		// In Docker: VITE_API_BASE_URL=http://api:5000/api
 		// In local dev: VITE_API_BASE_URL=http://localhost:5000/api (or use default)
-		this.baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+		this.baseUrl = import.meta.env.VITE_API_BASE_URL || 'https://apifootdle.maximillian.info/api';
 		this.timeout = 10000;
 	}
 
