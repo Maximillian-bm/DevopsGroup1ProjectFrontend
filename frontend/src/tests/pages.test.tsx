@@ -7,39 +7,39 @@ import ImgGuess from "../pages/ImgGuess";
 import Footdle from "../pages/Footdle";
 import TransferPage from "../pages/TransferPage";
 
-vi.mock("../../components/PageTitle", () => ({
+vi.mock("../components/PageTitle", () => ({
   __esModule: true,
   default: ({ text }: { text: string }) => <h1>{text}</h1>,
 }));
 
-vi.mock("../../components/NavCircles", () => ({
+vi.mock("../components/NavCircles", () => ({
   __esModule: true,
   default: () => <div data-testid="nav-circles" />,
 }));
 
-vi.mock("../../components/HigherLowerComp", () => ({
+vi.mock("../components/HigherLowerComp", () => ({
   __esModule: true,
   default: () => <div data-testid="higher-lower-comp" />,
 }));
 
-vi.mock("../../components/ImgGuessComp", () => ({
+vi.mock("../components/ImgGuessComp", () => ({
   __esModule: true,
   default: () => <div data-testid="img-guess-comp" />,
 }));
 
-vi.mock("../../components/footdle/GuessFootballer", () => ({
+vi.mock("../components/footdle/GuessFootballer", () => ({
   __esModule: true,
   default: () => <div data-testid="guess-footballer" />,
 }));
 
-vi.mock("../../components/transfer/GuessTransfer", () => ({
+vi.mock("../components/transfer/GuessTransfer", () => ({
   __esModule: true,
   default: ({ correctPlayer }: { correctPlayer: { name: string } }) => (
     <div data-testid="guess-transfer">Guess: {correctPlayer.name}</div>
   ),
 }));
 
-vi.mock("../../api/api", () => ({
+vi.mock("../api/api", () => ({
   __esModule: true,
   default: {
     getFootdleResetTime: vi.fn().mockResolvedValue({
