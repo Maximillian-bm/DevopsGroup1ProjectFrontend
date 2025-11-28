@@ -1,11 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import Home from "../Home";
-import GameHub from "../GameHub";
-import HigherLower from "../HigherLower";
-import ImgGuess from "../ImgGuess";
-import Footdle from "../Footdle";
-import TransferPage from "../TransferPage";
+import Home from "../pages/Home";
+import GameHub from "../pages/GameHub";
+import HigherLower from "../pages/HigherLower";
+import ImgGuess from "../pages/ImgGuess";
+import Footdle from "../pages/Footdle";
+import TransferPage from "../pages/TransferPage";
 
 vi.mock("../../components/PageTitle", () => ({
   __esModule: true,
