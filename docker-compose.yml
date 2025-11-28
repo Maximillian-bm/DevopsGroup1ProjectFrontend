@@ -17,6 +17,7 @@ services:
       - ./tsconfig.node.json:/app/tsconfig.node.json
       - ./index.html:/app/index.html
       - ./eslint.config.js:/app/eslint.config.js
+      - ./.env:/app/.env
       # Prevent node_modules from being overwritten
       - /app/node_modules
     environment:
